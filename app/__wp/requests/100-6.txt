@@ -1,0 +1,30 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">`
+- words in it: Active Now · +573 · +201 since last hour
+
+The look to bring back is from commit 3168152bf1 (16 April 2025, "build: upgrade Tailwind CSS to v4 (#125)").
+It was changed by commit 7e7c68bb9c (27 July 2025, "feat: add config drawer and update overall layout (#186)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/1e9936da5667e52c.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/79ead6b86d9b8b34.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/features/dashboard/index.tsx`:
+- src/features/dashboard/index.tsx
+- src/components/ui/card.tsx
+- src/features/users/components/data-table-faceted-filter.tsx
+
+Measured on the outermost element:
+- size: 236 × 150 px then, 234 × 150 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

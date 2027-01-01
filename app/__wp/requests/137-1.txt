@@ -1,0 +1,32 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<span class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs">`
+- words in it: IN
+
+The look to bring back is from commit 546842f14f (23 November 2024, "refactor!: reorganize project to feature-based structure").
+It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)"), or by one of the 9 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/64883295eb1bc04e.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/37c3c010c1b99dfd.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 546842f14f:src/components/ui/avatar.tsx`:
+- src/components/ui/avatar.tsx
+
+Measured on the outermost element:
+- background: rgb(241, 245, 249) then, oklch(0.968 0.007 247.896) today
+- text colour: rgb(2, 8, 23) then, oklch(0.554 0.046 257.417) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- text size: 16px then, 14px today
+- corners: 9999px then, 3.35544e+07px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

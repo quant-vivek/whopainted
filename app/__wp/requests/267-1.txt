@@ -1,0 +1,32 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0">`
+- words in it: Other
+
+The look to bring back is from commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)").
+It was changed by commit 3168152bf1 (16 April 2025, "build: upgrade Tailwind CSS to v4 (#125)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/e064e1342e3c0b9d.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/a9a962909159b17d.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 936d95770c:src/components/layout/data/sidebar-data.ts`:
+- src/components/layout/data/sidebar-data.ts
+
+Measured on the outermost element:
+- the page behind it: rgb(250, 250, 250) then, rgb(255, 255, 255) today
+- text colour: rgba(63, 63, 70, 0.7) then, oklab(0.129 -0.0038832 -0.0418201 / 0.7) today
+- font: Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- corners: 6px then, 8px today
+- size: 222 × 32 px then, 224 × 32 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

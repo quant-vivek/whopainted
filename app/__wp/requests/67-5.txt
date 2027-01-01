@@ -1,0 +1,33 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="mb-2 flex items-center justify-between space-y-2">`
+- words in it: Dashboard · Download
+
+The look to bring back is from commit 9779199306 (7 December 2024, "style: make the sidebar layout float and update spacing").
+It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)"), or by one of the 9 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/43f9d6a1ff7c72bd.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/c494d6aefbf48c14.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 9779199306:src/features/dashboard/index.tsx`:
+- src/features/dashboard/index.tsx
+- src/features/tasks/index.tsx
+- src/features/users/index.tsx
+- src/features/settings/display/display-form.tsx
+
+Measured on the outermost element:
+- text colour: rgb(2, 8, 23) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- size: 992 × 44 px then, 984 × 40 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

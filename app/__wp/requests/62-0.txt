@@ -1,0 +1,27 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<svg class="lucide lucide-sun size-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90">`
+
+The look to bring back is from commit 380e786e1c (29 January 2024, "feat: add main-panel in dashboard").
+It was changed by commit bd30be4f68 (22 September 2024, "feat: upgrade theme button to theme dropdown (#33)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/015e210638bd6425.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/bc4028af41df29ad.webp
+
+Measured on the outermost element:
+- the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today
+- text colour: rgb(248, 250, 252) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- size: 20 × 20 px then, 18 × 18 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

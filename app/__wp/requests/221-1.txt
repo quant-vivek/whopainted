@@ -1,0 +1,29 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<a class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm">`
+- words in it: Apps
+
+The look to bring back is from commit 546842f14f (23 November 2024, "refactor!: reorganize project to feature-based structure").
+It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)"), or by one of the 9 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/07395479300f093f.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/f34b725d013abed4.webp
+
+Measured on the outermost element:
+- the page behind it: rgb(250, 250, 250) then, rgb(255, 255, 255) today
+- text colour: rgb(63, 63, 70) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- corners: 6px then, 8px today
+- size: 239 × 32 px then, 224 × 32 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

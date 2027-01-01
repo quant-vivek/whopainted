@@ -1,0 +1,37 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<button class="inline-flex items-center gap-2 whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 px-4 py-2 has-[>svg]:px-3 group relative h-8 w-full flex-1 justify-start rounded-md bg-muted/25 text-sm font-normal text-muted-foreground shadow-none hover:bg-accent sm:w-40 sm:pe-12 md:flex-none lg:w-52 xl:w-64">`
+- words in it: Search · K · ⌘
+
+The look to bring back is from commit f9c09b45b7 (7 December 2024, "feat: implement global command/search").
+It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)"), or by one of the 9 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/9b030518f76c8b67.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/f8349fdb32171b74.webp
+
+Where it was probably written at the time. Read these with git, for example `git show f9c09b45b7:src/components/search.tsx`:
+- src/components/search.tsx
+
+Measured on the outermost element:
+- background: rgba(241, 245, 249, 0.25) then, oklab(0.968 -0.00263402 -0.00648552 / 0.25) today
+- text colour: rgb(100, 116, 139) then, oklch(0.554 0.046 257.417) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- corners: 6px then, 8px today
+- shadow: rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px then, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px today
+- padding: 8px 48px 8px 16px then, 8px 12px today
+- top border: 1px solid rgb(226, 232, 240) then, 1px solid oklch(0.929 0.013 255.508) today
+- right border: 1px solid rgb(226, 232, 240) then, 1px solid oklch(0.929 0.013 255.508) today
+- bottom border: 1px solid rgb(226, 232, 240) then, 1px solid oklch(0.929 0.013 255.508) today
+- left border: 1px solid rgb(226, 232, 240) then, 1px solid oklch(0.929 0.013 255.508) today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

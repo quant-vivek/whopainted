@@ -1,0 +1,31 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="text-2xl font-bold">`
+- words in it: +573
+
+The look to bring back is from commit 1143a4add3 (1 February 2024, "fix: solve text overflow issue when nav text is long").
+It was changed by commit 4fd9ad288e (6 February 2024, "refactor: update major layouts and styling").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/8746b1351acc61d6.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/a617b04b0258b1af.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 1143a4add3:src/pages/dashboard/main-panel.tsx`:
+- src/pages/dashboard/main-panel.tsx
+
+Measured on the outermost element:
+- the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today
+- text colour: rgb(248, 250, 252) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- size: 182 × 32 px then, 184 × 32 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

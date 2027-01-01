@@ -1,0 +1,31 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm col-span-1 lg:col-span-4">`
+- words in it: Overview
+
+The look to bring back is from commit 7e7c68bb9c (27 July 2025, "feat: add config drawer and update overall layout (#186)").
+It was changed by commit a79873cf02 (31 December 2026, "refactor(ui): re-sync components with new-york-v4 and official RTL (#385)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/9c8f5c98e1b11086.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/98b01ab48cdd04eb.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 7e7c68bb9c:src/components/ui/card.tsx`:
+- src/components/ui/card.tsx
+- src/components/ui/dialog.tsx
+- src/features/dashboard/components/overview.tsx
+- src/features/dashboard/index.tsx
+
+Measured on the outermost element:
+- size: 555 × 446 px then, 555 × 448 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

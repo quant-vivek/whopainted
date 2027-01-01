@@ -1,0 +1,38 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<span class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden border border-transparent font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 bg-primary text-primary-foreground [a&]:hover:bg-primary/90 rounded-full px-1 py-0 text-xs">`
+- words in it: 3
+
+The look to bring back is from commit 4fd9ad288e (6 February 2024, "refactor: update major layouts and styling").
+It was changed by commit cbcfd9ee36 (7 February 2024, "feat: implement tasks table and page").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/82caec595d52d7b7.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/c8570def7e852a27.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 4fd9ad288e:src/components/nav.tsx`:
+- src/components/nav.tsx
+
+Measured on the outermost element:
+- the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today
+- background: rgb(248, 250, 252) then, oklch(0.208 0.042 265.755) today
+- text colour: rgb(15, 23, 42) then, oklch(0.984 0.003 247.858) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- text size: 10px then, 12px today
+- corners: 8px then, 3.35544e+07px today
+- top border: 0px solid rgb(30, 41, 59) then, 1px solid rgba(0, 0, 0, 0) today
+- right border: 0px solid rgb(30, 41, 59) then, 1px solid rgba(0, 0, 0, 0) today
+- bottom border: 0px solid rgb(30, 41, 59) then, 1px solid rgba(0, 0, 0, 0) today
+- left border: 0px solid rgb(30, 41, 59) then, 1px solid rgba(0, 0, 0, 0) today
+- size: 15 × 16 px then, 18 × 18 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

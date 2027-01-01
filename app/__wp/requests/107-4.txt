@@ -1,0 +1,33 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="grid grid-cols-1 gap-4 lg:grid-cols-7">`
+- words in it: Overview · Recent Sales · You made 265 sales this month. · OM · Olivia Martin · olivia.martin@email.com · +$1,999.00 · JL · Jackson Lee · jackson.lee@email.com 
+
+The look to bring back is from commit 9779199306 (7 December 2024, "style: make the sidebar layout float and update spacing").
+It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for fontFamily (#110)"), or by one of the 9 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/8f8877ca9871a2b8.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/3b32ab5397dbb4bc.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 9779199306:src/features/dashboard/components/recent-sales.tsx`:
+- src/features/dashboard/components/recent-sales.tsx
+- src/features/dashboard/index.tsx
+- src/components/ui/card.tsx
+- src/components/ui/avatar.tsx
+
+Measured on the outermost element:
+- text colour: rgb(2, 8, 23) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- size: 992 × 440 px then, 984 × 448 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

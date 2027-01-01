@@ -1,0 +1,29 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="relative flex w-full min-w-0 flex-col p-2">`
+- words in it: Other · Settings · Help Center
+
+The look to bring back is from commit 3168152bf1 (16 April 2025, "build: upgrade Tailwind CSS to v4 (#125)").
+It was changed by commit 7e7c68bb9c (27 July 2025, "feat: add config drawer and update overall layout (#186)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/38313827f6165334.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/1be440e1c904ba85.webp
+
+Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/components/ui/sidebar.tsx`:
+- src/components/ui/sidebar.tsx
+- src/components/layout/data/sidebar-data.ts
+
+Measured on the outermost element:
+- size: 238 × 116 px then, 240 × 116 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

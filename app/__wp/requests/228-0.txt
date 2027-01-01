@@ -1,0 +1,31 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<div class="flex flex-1 flex-wrap items-center justify-between">`
+- words in it: Isabella Nguyen · isabella.nguyen@email.com · +$299.00
+
+The look to bring back is from commit e8bf4b3f7d (11 November 2024, "build(deps): upgrade minor and patch dependencies (#50)").
+It was changed by commit 546842f14f (23 November 2024, "refactor!: reorganize project to feature-based structure"), or by one of the 1 commit(s) right before that one.
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/82f15447c27d5ad5.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/6ac6080c0945fe09.webp
+
+Where it was probably written at the time. Read these with git, for example `git show e8bf4b3f7d:src/pages/dashboard/components/recent-sales.tsx`:
+- src/pages/dashboard/components/recent-sales.tsx
+
+Measured on the outermost element:
+- the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today
+- text colour: rgb(248, 250, 252) then, oklch(0.129 0.042 264.695) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+- size: 300 × 38 px then, 311 × 38 px today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.
