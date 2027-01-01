@@ -15,10 +15,11 @@ import { promisify } from 'node:util';
 import { clear, fileAt, filesAt, unpack } from './git.js';
 import { limit, pool } from './pool.js';
 import { builtWithVite } from './support.js';
+import { isYarnPatch, neededSettings, yarnCommand, yarnSettings } from './yarn.js';
 
 const run = promisify(execFile);
-const NOT_THE_PAGE = /(^|\/)(\.github|\.vscode|\.husky)\/|\.(md|test\.[jt]sx?)$|(^|\/)(eslint|\.eslint|\.prettier|prettier|knip|cz)[^/]*$/;
-const LOCKS = { pnpm: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'], npm: ['package-lock.json'] };
+const NOT_THE_PAGE = /(^|\/)(\.github|\.vscode|\.husky)\/|^\.yarn\/(cache|releases|plugins|sdks)\/|^\.pnp\.|\.(md|test\.[jt]sx?)$|(^|\/)(eslint|\.eslint|\.prettier|prettier|knip|cz)[^/]*$/;
+const LOCKS = { pnpm: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'], npm: ['package-lock.json'], yarn: ['yarn.lock', '.yarnrc.yml'] };
 const INSTALLS = 4;
 const BUILDS = 5;
 const short = (text) => createHash('sha1').update(text).digest('hex').slice(0, 16);
@@ -53,7 +54,8 @@ function fenced(cache, work, command) {
 }
 
 /** The lines of a failed command that say what went wrong, without its warnings and stack. */
-export function reasonOf({ stderr = '', stdout = '', message = '' }) {
+export function reasonOf({ stderr = '', stdout = '', message = '', killed = false }) {
+  if (killed) return 'it took too long and was stopped (timed out)'; // not remembered, so that the next run tries again
   const lines = `${stderr}\n${stdout}`.replace(/\u001b\[[\d;]*m/g, '').split('\n').map((line) => line.trim())
     .filter((line) => line && !/^(npm warn|npm error (code|A complete log|\/)|at |\^|node:|triggerUncaught|Progress|Browserslist|\[Browserslist|npx |Why you|vite v|transforming|✓|[x✗] Build failed|error during build|Build failed with|\[PLUGIN_TIMINGS|The slowest|\d+ hooks are|│|╭|╰|─|errors: \[|rendering|\})/i.test(line));
   const from = lines.findIndex((line) => /error|failed|ERR_/i.test(line));
@@ -64,11 +66,23 @@ export function reasonOf({ stderr = '', stdout = '', message = '' }) {
 async function installPackages(repo, { sha, files, manager, folder }, cache, env) {
   await clear(folder);
   await mkdir(folder, { recursive: true });
-  for (const name of ['package.json', ...LOCKS[manager]]) if (files.some(({ path }) => path === name)) await writeFile(join(folder, name), await fileAt(repo, sha, name));
-  const options = { env, cwd: folder, maxBuffer: 1e8, timeout: 240_000 };
+  const beside = manager === 'yarn' ? ['yarn.lock'] : LOCKS[manager]; // the settings of yarn can hold code, so they are not copied as they are
+  for (const name of ['package.json', ...beside]) if (files.some(({ path }) => path === name)) await writeFile(join(folder, name), await fileAt(repo, sha, name));
+  // A big app has more than a thousand packages, and a slow connection does not make a version a broken one.
+  const options = { env, cwd: folder, maxBuffer: 1e8, timeout: 900_000 };
   if (manager === 'pnpm') {
     const version = pnpmFor(await fileAt(repo, sha, LOCKS.pnpm[0]));
     await npm('npx', ['--yes', `pnpm@${version}`, 'install', '--frozen-lockfile', '--ignore-scripts', '--ignore-pnpmfile', '--store-dir', join(cache, 'store')], options);
+    return;
+  }
+  if (manager === 'yarn') {
+    for (const { path } of files.filter((file) => isYarnPatch(file.path))) { await mkdir(dirname(join(folder, path)), { recursive: true }); await writeFile(join(folder, path), await fileAt(repo, sha, path)); }
+    const settings = files.some(({ path }) => path === '.yarnrc.yml') ? neededSettings(await fileAt(repo, sha, '.yarnrc.yml')) : '';
+    await writeFile(join(folder, yarnSettings), settings);
+    const lockfile = await fileAt(repo, sha, 'yarn.lock');
+    const install = (exactly) => { const command = yarnCommand(lockfile, cache, exactly); return npm('npx', ['--yes', ...command.rest], { ...options, env: { ...env, ...command.env } }); };
+    // Not exactly is for a lockfile that was not updated together with package.json, or that is of an older yarn.
+    await install(true).catch((error) => (/frozen-lockfile|YN0028|lockfile (needs|would)/i.test(`${error.stderr}${error.stdout}`) ? install(false) : Promise.reject(error)));
     return;
   }
   const quiet = ['--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'];
@@ -82,6 +96,8 @@ async function installPackages(repo, { sha, files, manager, folder }, cache, env
 async function buildPage(repo, build, work, cache, env, base = '/') {
   const folder = join(work, build.sha);
   await unpack(repo, build.sha, folder);
+  // Packages that are committed in yarn's own way would be found before the ones just installed.
+  for (const name of ['.pnp.cjs', '.pnp.js', '.pnp.loader.mjs', '.pnp.data.json']) await clear(join(folder, name));
   await symlink(join(build.install.folder, 'node_modules'), join(folder, 'node_modules'), 'junction');
   const [command, ...rest] = fenced(cache, work, [process.execPath, 'node_modules/vite/bin/vite.js', 'build', '--outDir', 'whopainted-site', '--emptyOutDir', '--base', base]);
   try {
@@ -106,7 +122,7 @@ export async function buildAll(repo, steps, cache, say = console.log) {
   await pool(steps, 8, async (step) => {
     const files = await filesAt(repo, step.sha);
     const manager = managerOf(files);
-    if (!manager) { step.problem = 'no pnpm or npm lockfile'; return; }
+    if (!manager) { step.problem = 'no npm, pnpm or yarn lockfile'; return; }
     if (!builtWithVite(files)) { step.problem = 'not built with Vite'; return; }
     const packages = short(files.filter(({ path }) => LOCKS[manager].includes(path)).map(({ blob }) => blob).join());
     if (!installs.has(packages)) installs.set(packages, { sha: step.sha, files, manager, folder: join(cache, 'packages', packages), builds: [] });
@@ -123,9 +139,13 @@ export async function buildAll(repo, steps, cache, say = console.log) {
   const total = todo.reduce((sum, install) => sum + install.builds.length, 0);
   say(`${builds.size} different pages, ${total} to build, with ${todo.length} sets of packages`);
 
-  if (todo.some(({ manager }) => manager === 'pnpm')) {
-    for (const version of ['8', '10', '12']) await npm('npx', ['--yes', `pnpm@${version}`, '--version'], { env, cwd: cache });
+  // Fetch each package manager once before several installs want it at the same time.
+  const tools = new Set();
+  for (const { manager, sha } of todo) {
+    if (manager === 'pnpm') tools.add(`pnpm@${pnpmFor(await fileAt(repo, sha, 'pnpm-lock.yaml'))}`);
+    if (manager === 'yarn') tools.add(yarnCommand(await fileAt(repo, sha, 'yarn.lock'), cache).rest[0]);
   }
+  for (const tool of tools) await npm('npx', ['--yes', tool, '--version'], { env: { ...env, YARN_IGNORE_PATH: '1' }, cwd: cache });
   let finished = 0;
   if (todo.length > 0) say('downloading the packages they used at the time, which takes longest');
   const atOnce = limit(BUILDS);

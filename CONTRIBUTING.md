@@ -4,6 +4,7 @@
 npm install
 npm test                        # the parts, one second
 node test/whole.browser.js      # from the command to a working rewind, on a small project it writes itself
+                                # add pnpm, yarn or yarn-modern to try another package manager
 ```
 
 Before a bigger change, open an issue, so that we can agree on it first.
@@ -15,6 +16,7 @@ Before a bigger change, open an issue, so that we can agree on it first.
 | `bin/whopainted.js` | the command |
 | `src/support.js` | says whether a project can be shown, and why not |
 | `src/build.js` | builds old versions |
+| `src/yarn.js` | what is different with yarn |
 | `src/capture.js` | opens every version, follows its parts and takes their pictures |
 | `src/track.js` | decides which element is which in two versions |
 | `src/look.js` | decides whether two pictures look the same |

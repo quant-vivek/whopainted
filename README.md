@@ -27,9 +27,9 @@ It needs git, Node 20 or newer, and Chrome or Edge. Without those two browsers, 
 
 | Your project | |
 | --- | --- |
-| Vite with npm or pnpm | works, tested with React; Vue and others should too, but nobody has tried |
+| Vite with npm, pnpm or yarn | works, tested with React; Vue and others should too, but nobody has tried |
 | Plain HTML, CSS and JavaScript | works |
-| yarn or bun, Next.js, an app inside a monorepo | not yet, and it tells you so before it starts |
+| bun, Next.js, an app inside a monorepo | not yet, and it tells you so before it starts |
 | Pages behind a login, or that need a server to show anything | not yet |
 
 Missing yours? [Say so](https://github.com/quant-vivek/whopainted/issues), that decides what comes next.
@@ -67,6 +67,8 @@ code, in two files, with the type-check and build passing.
 - Building old versions runs old third-party build code. Package install scripts are switched off, and builds get none of
   your environment variables. On macOS they also have no network and cannot read your home folder. On other systems
   there is no such fence yet.
+- With yarn, the copy of yarn and the plugins a project brings are not used, as they are code too. A current yarn reads
+  the lockfile instead: 1 for classic lockfiles, 4 for those of yarn 2 and newer.
 - Packages come from the npm registry. Captured pages may load Google Fonts and nothing else from outside.
 
 ## Limits

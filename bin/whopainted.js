@@ -16,7 +16,7 @@ if (values.help) {
   --few 8               only 8 versions spread over its history, to try it first
   --port 4848           where to open it
 
-Needs a project in git that is built with Vite and has an npm or pnpm lockfile, or is plain HTML.
+Needs a project in git that is built with Vite and has a lockfile of npm, pnpm or yarn, or is plain HTML.
 It builds old versions, so it runs the build code they had. Only use it on projects you trust.`);
   process.exit(0);
 }

@@ -26,13 +26,17 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
   whole:
-    name: From command to rewind (${{ matrix.os }})
+    name: From command to rewind (${{ matrix.os }}, ${{ matrix.manager }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
+        manager: [npm, pnpm, yarn, yarn-modern]
+        include:
+          - os: macos-latest
+            manager: npm
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -40,4 +44,4 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       # With the Chrome that is on the machine, as for most people who try it.
-      - run: node test/whole.browser.js
+      - run: node test/whole.browser.js ${{ matrix.manager }}
