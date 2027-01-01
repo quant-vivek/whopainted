@@ -1,0 +1,165 @@
+/*
+ * Turns old versions of an app that needs building into plain folders that can be served.
+ *
+ * Every version gets the packages it had at the time, from its own lockfile. That is old code from many
+ * strangers, so package install scripts never run, and a build gets no network, none of your
+ * environment variables and, on macOS, no sight of the home folder.
+ */
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { cp, mkdir, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { fileAt, filesAt, unpack } from './git.js';
+import { limit, pool } from './pool.js';
+
+const run = promisify(execFile);
+const NOT_THE_PAGE = /(^|\/)(\.github|\.vscode|\.husky)\/|\.(md|test\.[jt]sx?)$|(^|\/)(eslint|\.eslint|\.prettier|prettier|knip|cz)[^/]*$/;
+const LOCKS = { pnpm: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'], npm: ['package-lock.json'] };
+const VITE = /^vite\.config\./;
+const INSTALLS = 4;
+const BUILDS = 5;
+const short = (text) => createHash('sha1').update(text).digest('hex').slice(0, 16);
+
+/** pnpm only reads the lockfile format of its own time. */
+export function pnpmFor(lockfile) {
+  if (lockfile.startsWith('---')) return '12';
+  return /^lockfileVersion: '?[56]/.test(lockfile) ? '8' : '10';
+}
+
+/** Which package manager a version was written for, going by its lockfile. */
+export const managerOf = (files) => Object.keys(LOCKS).find((name) => files.some(({ path }) => path === LOCKS[name][0]));
+
+/** The same for two versions whose page cannot differ, so that it is built only once. */
+export const pageKey = (files) => short(files.filter(({ path }) => !NOT_THE_PAGE.test(path)).map(({ path, blob }) => `${blob} ${path}`).join('\n'));
+
+const nodeFolder = dirname(process.execPath);
+const plainEnvironment = (cache) => ({
+  PATH: `${nodeFolder}:/usr/bin:/bin`, HOME: join(cache, 'home'), TMPDIR: join(cache, 'tmp'), CI: '1',
+  npm_config_userconfig: '/dev/null', npm_config_manage_package_manager_versions: 'false', npm_config_pm_on_fail: 'ignore',
+});
+
+function fenced(cache, work, command) {
+  if (process.platform !== 'darwin') return command;
+  const rules = `(version 1)(allow default)(deny network*)
+    (deny file-write*)(allow file-write* (subpath "${cache}") (subpath "${work}") (subpath "/dev"))
+    (deny file-read-data (subpath "${homedir()}"))(allow file-read-data (subpath "${cache}") (subpath "${dirname(nodeFolder)}"))`;
+  return ['/usr/bin/sandbox-exec', '-p', rules, ...command];
+}
+
+/** The lines of a failed command that say what went wrong, without its warnings and stack. */
+export function reasonOf({ stderr = '', stdout = '', message = '' }) {
+  const lines = `${stderr}\n${stdout}`.replace(/\u001b\[[\d;]*m/g, '').split('\n').map((line) => line.trim())
+    .filter((line) => line && !/^(npm warn|npm error (code|A complete log|\/)|at |\^|node:|triggerUncaught|Progress|Browserslist|\[Browserslist|npx |Why you|vite v|transforming|✓|[x✗] Build failed|error during build|Build failed with|\[PLUGIN_TIMINGS|The slowest|\d+ hooks are|│|╭|╰|─|errors: \[|rendering|\})/i.test(line));
+  const from = lines.findIndex((line) => /error|failed|ERR_/i.test(line));
+  return (lines.slice(Math.max(0, from), Math.max(0, from) + 3).join(' | ') || message).slice(0, 300);
+}
+
+/** Installs one set of packages exactly as its lockfile says. Scripts that come with packages never run. */
+async function installPackages(repo, { sha, files, manager, folder }, cache, env) {
+  await rm(folder, { recursive: true, force: true });
+  await mkdir(folder, { recursive: true });
+  for (const name of ['package.json', ...LOCKS[manager]]) if (files.some(({ path }) => path === name)) await writeFile(join(folder, name), await fileAt(repo, sha, name));
+  const options = { env, cwd: folder, maxBuffer: 1e8, timeout: 240_000 };
+  if (manager === 'pnpm') {
+    const version = pnpmFor(await fileAt(repo, sha, LOCKS.pnpm[0]));
+    await run('npx', ['--yes', `pnpm@${version}`, 'install', '--frozen-lockfile', '--ignore-scripts', '--ignore-pnpmfile', '--store-dir', join(cache, 'store')], options);
+    return;
+  }
+  const quiet = ['--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'];
+  await run('npm', ['ci', ...quiet], options)
+    // Older projects were often installed with looser rules than npm has now.
+    .catch((error) => (/ERESOLVE/.test(error.stderr) ? run('npm', ['ci', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)))
+    // The lockfile was not updated together with package.json. This keeps what it does say.
+    .catch((error) => (/EUSAGE/.test(error.stderr) ? run('npm', ['install', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)));
+}
+
+async function buildPage(repo, build, work, cache, env, base = '/') {
+  const folder = join(work, build.sha);
+  await unpack(repo, build.sha, folder);
+  await symlink(join(build.install.folder, 'node_modules'), join(folder, 'node_modules'));
+  const [command, ...rest] = fenced(cache, work, [process.execPath, 'node_modules/vite/bin/vite.js', 'build', '--outDir', 'whopainted-site', '--emptyOutDir', '--base', base]);
+  try {
+    await run(command, rest, { env, cwd: folder, maxBuffer: 1e8, timeout: 120_000 });
+    await cp(join(folder, 'whopainted-site'), `${build.site}.part`, { recursive: true });
+    await rename(`${build.site}.part`, build.site);
+  } catch (error) {
+    build.problem = `build: ${reasonOf(error)}`;
+  }
+  await rm(folder, { recursive: true, force: true });
+}
+
+/** Gives each step a `site` folder, or a `problem` that says why it has none. */
+export async function buildAll(repo, steps, cache, say = console.log) {
+  // Outside every project: build tools look for settings in all folders above, and would find the wrong ones.
+  const work = join(await realpath(tmpdir()), `whopainted-build-${process.pid}`);
+  for (const folder of ['home', 'tmp', 'packages', 'sites', 'store']) await mkdir(join(cache, folder), { recursive: true });
+  const env = plainEnvironment(cache);
+
+  const installs = new Map();
+  const builds = new Map();
+  await pool(steps, 8, async (step) => {
+    const files = await filesAt(repo, step.sha);
+    const manager = managerOf(files);
+    if (!manager) { step.problem = 'no pnpm or npm lockfile'; return; }
+    if (!files.some(({ path }) => VITE.test(path))) { step.problem = 'not built with Vite'; return; }
+    const packages = short(files.filter(({ path }) => LOCKS[manager].includes(path)).map(({ blob }) => blob).join());
+    if (!installs.has(packages)) installs.set(packages, { sha: step.sha, files, manager, folder: join(cache, 'packages', packages), builds: [] });
+    step.page = pageKey(files);
+    if (!builds.has(step.page)) builds.set(step.page, { sha: step.sha, install: installs.get(packages), site: join(cache, 'sites', step.page) });
+  });
+
+  // What failed once fails again, so that is remembered too. Trouble with the network is not.
+  for (const build of builds.values()) {
+    build.problem = await readFile(`${build.site}.problem`, 'utf8').catch(() => '');
+    if (!build.problem && !existsSync(build.site)) build.install.builds.push(build);
+  }
+  const todo = [...installs.values()].filter((install) => install.builds.length > 0);
+  const total = todo.reduce((sum, install) => sum + install.builds.length, 0);
+  say(`${builds.size} different pages, ${total} to build, with ${todo.length} sets of packages`);
+
+  if (todo.some(({ manager }) => manager === 'pnpm')) {
+    for (const version of ['8', '10', '12']) await run('npx', ['--yes', `pnpm@${version}`, '--version'], { env, cwd: cache });
+  }
+  let finished = 0;
+  if (todo.length > 0) say('downloading the packages they used at the time, which takes longest');
+  const atOnce = limit(BUILDS);
+  await pool(todo, INSTALLS, async (install) => {
+    const ready = existsSync(join(install.folder, 'done'));
+    if (!ready) await installPackages(repo, install, cache, env).catch((error) => { install.problem = `install: ${reasonOf(error)}`; });
+    await Promise.all(install.builds.map((build) => atOnce(async () => {
+      if (install.problem) build.problem = install.problem; else await buildPage(repo, build, work, cache, env);
+      if (build.problem && !/ENOTFOUND|ETIMEDOUT|ECONN|EAI_AGAIN|ENOSPC|timed out/i.test(build.problem)) await writeFile(`${build.site}.problem`, build.problem);
+      finished += 1;
+      if (finished === total || finished % Math.max(1, Math.round(total / 12)) === 0) say(`${finished} of ${total} built`);
+    })));
+    // A set of packages takes hundreds of megabytes, and is not needed again once its pages are built.
+    await rm(install.folder, { recursive: true, force: true });
+  });
+  await rm(work, { recursive: true, force: true });
+  for (const step of steps) {
+    const build = builds.get(step.page);
+    if (!build) continue;
+    if (build.problem) step.problem = build.problem; else step.site = build.site;
+  }
+}
+
+/** Whether this project has to be built before a browser can show it. */
+export async function needsBuilding(repo, sha) {
+  return (await filesAt(repo, sha)).some(({ path }) => VITE.test(path));
+}
+
+/** Builds one version for another address, such as a folder of a public site. */
+export async function buildAt(repo, sha, cache, base, site) {
+  const work = join(await realpath(tmpdir()), `whopainted-build-${process.pid}`);
+  const env = plainEnvironment(cache);
+  const files = await filesAt(repo, sha);
+  const build = { sha, site, install: { sha, files, manager: managerOf(files), folder: join(cache, 'packages', 'one') } };
+  await installPackages(repo, build.install, cache, env);
+  await buildPage(repo, build, work, cache, env, base);
+  await rm(build.install.folder, { recursive: true, force: true });
+  await rm(work, { recursive: true, force: true });
+  if (build.problem) throw new Error(build.problem);
+}
