@@ -1,11 +1,11 @@
 {
   "name": "whopainted",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Scroll any part of a web page back through its git history.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test test/track.test.js test/look.test.js test/history.test.js test/request.test.js test/support.test.js",
+    "test": "node --test test/track.test.js test/look.test.js test/history.test.js test/request.test.js test/support.test.js test/yarn.test.js",
     "test:pointer": "node test/rewind.browser.js && node test/react.browser.js"
   },
   "dependencies": {

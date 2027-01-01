@@ -5,15 +5,15 @@ import { supportOf } from '../src/support.js';
 
 const of = (...paths) => supportOf(paths.map((path) => ({ path })));
 
-test('Vite with npm or pnpm, and plain HTML, can be shown', () => {
+test('Vite with npm, pnpm or yarn, and plain HTML, can be shown', () => {
   assert.equal(of('package.json', 'package-lock.json', 'vite.config.ts', 'index.html').kind, 'vite');
   assert.equal(of('pnpm-lock.yaml', 'vite.config.js').kind, 'vite');
+  assert.equal(of('yarn.lock', '.yarnrc.yml', 'vite.config.js').kind, 'vite');
   assert.equal(of('index.html', 'style.css').kind, 'plain');
 });
 
 test('what cannot be shown is explained by its own reason', () => {
   assert.match(of('package-lock.json', 'next.config.mjs').why, /Next\.js/);
-  assert.match(of('yarn.lock', 'vite.config.js', 'index.html').why, /yarn/);
   assert.match(of('bun.lockb', 'vite.config.js').why, /bun/);
   assert.match(of('vite.config.js', 'index.html').why, /no package-lock/);
   assert.match(of('pnpm-lock.yaml', 'apps/web/vite.config.ts').why, /apps\/web/);

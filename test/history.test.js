@@ -27,5 +27,10 @@ test('the lockfile says which package manager to use', () => {
   const files = (...paths) => paths.map((path) => ({ path, blob: 'x' }));
   assert.equal(managerOf(files('package.json', 'package-lock.json')), 'npm');
   assert.equal(managerOf(files('package-lock.json', 'pnpm-lock.yaml')), 'pnpm');
+  assert.equal(managerOf(files('package.json', 'yarn.lock')), 'yarn');
   assert.equal(managerOf(files('examples/one/package-lock.json')), undefined);
+});
+
+test('an install that was stopped for taking too long is not called broken', () => {
+  assert.match(reasonOf({ stderr: 'error Something half done', killed: true }), /timed out/);
 });

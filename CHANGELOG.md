@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.0
+
+- Works with yarn, both classic (1) and modern (2 and newer). The yarn and the plugins that a project brings never run.
+- An install may take 15 minutes instead of 4, and one that was stopped for taking too long is tried again next time.
+
 ## 0.2.0
 
 - Uses the Chrome or Edge you have, so there is nothing else to install.
