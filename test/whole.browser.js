@@ -58,9 +58,13 @@ try {
   await tab.locator('whopainted-layer[data-ready]').waitFor({ state: 'attached' });
   await check('the menu goes back through all its looks, by the right commits', async () => {
     await tab.mouse.move(120, 380); await tab.waitForTimeout(400);
-    const seen = [];
-    for (let at = 0; at < 4; at += 1) { seen.push(`${await note('.date').textContent()}: ${await note('.message').textContent()} ${await note('.unsure').textContent()}`.trim()); await tab.keyboard.press('['); await tab.waitForTimeout(350); }
-    assert.deepEqual(seen, ['5 March 2024: calm menu and a button', '4 March 2024: pink menu Or the commit just before it, which can’t be shown.', '1 March 2024: first shop', 'Not there yet: It was first added on 1 March 2024.']);
+    const said = async () => `${await note('.date').textContent()}: ${await note('.message').textContent()} ${await note('.unsure').textContent()}`.trim();
+    for (const expected of ['5 March 2024: calm menu and a button', '4 March 2024: pink menu Or the commit just before it, which can’t be shown.', '1 March 2024: first shop', 'Not there yet: It was first added on 1 March 2024.']) {
+      // A slow machine needs a moment to draw it.
+      for (let tries = 0; tries < 40 && await said() !== expected; tries += 1) await tab.waitForTimeout(100);
+      assert.equal(await said(), expected);
+      await tab.keyboard.press('[');
+    }
   });
   await check('the request names the commit and the files', async () => {
     const { elements } = await (await tab.request.get('http://127.0.0.1:4871/__wp/history.json')).json();
