@@ -23,6 +23,7 @@ export function visiblePart(picture) {
 const EDGE = 3; // where a fraction of a pixel of drift shows up as blur
 const ROUNDING = 3; // both edges can each be rounded by most of a page pixel
 const CLEARLY = 40;
+const TINT = 8; // enough to see when a whole area changes together, such as a pale background
 const PATCH = 60; // a solid patch this big is seen in any picture, however large. Text that moved by a pixel only leaves outlines
 
 /**
@@ -35,11 +36,14 @@ export function looksTheSame(a, b, sameWords = true) {
   const apart = (i, j) => Math.max(...[0, 1, 2, 3].map((part) => Math.abs(a.pixels[i + part] - b.pixels[j + part])));
   let different = 0;
   let solid = 0;
+  let tinted = 0;
   const changed = new Uint8Array(width * height);
   for (let y = EDGE; y < height - EDGE; y += 1) {
     for (let x = EDGE; x < width - EDGE; x += 1) {
       const i = (y * a.width + x) * 4;
-      if (apart(i, (y * b.width + x) * 4) <= CLEARLY) continue;
+      const distance = apart(i, (y * b.width + x) * 4);
+      if (distance > TINT) tinted += 1;
+      if (distance <= CLEARLY) continue;
       let nearby = false;
       for (let dy = -1; dy <= 1 && !nearby; dy += 1) {
         for (let dx = -1; dx <= 1 && !nearby; dx += 1) nearby = apart(i, ((y + dy) * b.width + x + dx) * 4) <= CLEARLY;
@@ -52,6 +56,7 @@ export function looksTheSame(a, b, sameWords = true) {
       if (around(0) + around(1) + around(2) === 9) solid += 1;
     }
   }
+  if (tinted > width * height * 0.2) return false;
   if (!sameWords && different >= PATCH) return false;
   return different < width * height * 0.003 && solid < PATCH;
 }

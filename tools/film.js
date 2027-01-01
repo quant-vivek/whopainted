@@ -1,4 +1,4 @@
-// Films the running demo with a visible pointer. Usage: node src/film.js <url> <video.mp4> [2048 | react | story] [folder with your own voice]
+// Films the running demo with a visible pointer. Usage: node tools/film.js <url> <video.mp4> [2048 | react | story] [folder with your own voice]
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

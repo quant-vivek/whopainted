@@ -7,7 +7,9 @@
 <meta name="description" content="Point at any part of your web app and scroll. Only that part goes back through its git history. Try it on a real React app.">
 <meta property="og:title" content="Scroll any part of a web page back in time">
 <meta property="og:description" content="Point at any part of your web app and scroll. Only that part goes back through its git history.">
-<meta property="og:image" content="https://quant-vivek.github.io/whopainted/poster.jpg">
+<meta property="og:image" content="https://quant-vivek.github.io/whopainted/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://quant-vivek.github.io/whopainted/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232438ff'/><path d='M8 9h16M8 16h11M8 23h6' stroke='white' stroke-width='3'/></svg>">
@@ -23,17 +25,26 @@ img, video { max-width: 100%; display: block; }
 a { color: inherit; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible, pre:focus-visible, .strip:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
 h1, h2 { line-height: 1.06; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(34px, 4.2vw, 54px); max-width: 17em; }
+h1 { font-size: clamp(34px, 3.1vw, 50px); }
 h2 { font-size: clamp(27px, 3vw, 38px); max-width: 18em; }
 p { margin: 0; max-width: 36em; }
 .in { width: min(1240px, 100% - clamp(32px, 9vw, 150px)); margin-inline: auto; }
-.top { background: var(--blue); color: #fff; padding: 22px 0 clamp(36px, 5vw, 64px); }
-nav { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; margin-bottom: clamp(28px, 4vw, 48px); }
+.top { background: var(--blue); color: #fff; padding: 20px 0 clamp(28px, 3.4vw, 48px); }
+.wide { width: calc(100% - clamp(32px, 7vw, 112px)); max-width: 1760px; margin-inline: auto; }
+.hero { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: center; }
+.hero .lead { margin-top: 18px; }
+.hero video { margin-top: 4px; border-radius: 6px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; margin-bottom: clamp(20px, 2.4vw, 32px); }
 nav b { font-size: 20px; margin-right: auto; }
-.lead { margin: 16px 0 28px; font-size: 19px; }
-.stage { background: #fff; border-radius: 8px; overflow: hidden; }
+.lead { font-size: 18px; }
+.play { margin: 24px 0 26px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 6px; background: #fff; color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+.play:hover { background: #e6e9ff; } .play:disabled { background: rgb(255 255 255 / .22); color: #fff; cursor: default; }
+.stage { position: relative; background: #fff url(poster.jpg) 0 0 / cover; border-radius: 8px; overflow: hidden; justify-self: center; }
+@media (max-width: 1080px) { .stage { justify-self: start; } }
+.stage.ready { background-image: none; }
+.hand { position: absolute; left: 0; top: 0; width: 30px; height: 30px; pointer-events: none; opacity: 0; transition: opacity .25s; } .hand.on { opacity: 1; }
 .stage iframe { border: 0; display: block; transform-origin: 0 0; }
-.keys { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 18px; color: var(--pale); font-size: 15px; max-width: none; }
+.keys { display: grid; gap: 9px; color: var(--pale); font-size: 15px; line-height: 1.4; }
 kbd { font: inherit; font-weight: 700; color: #fff; border: 1.5px solid rgb(255 255 255 / .5); border-radius: 4px; padding: 0 7px; }
 section { padding: clamp(48px, 7vw, 92px) 0 0; }
 section .in > p, h2 + p { margin-top: 14px; }
@@ -44,7 +55,7 @@ section .in > p, h2 + p { margin-top: 14px; }
 .strip img { width: 138px; max-width: none; }
 figcaption { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--soft); }
 figcaption b { display: block; color: var(--ink); }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 32px); margin-top: 30px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 32px); margin-top: 30px; max-width: 860px; }
 .three div { aspect-ratio: 254 / 430; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
 .three img { width: 100%; }
 .two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
@@ -53,19 +64,26 @@ ul { margin: 16px 0 0; padding-left: 1.1em; } li + li { margin-top: 8px; } li::m
 h3 { margin: 0; font-size: 21px; }
 footer { margin-top: clamp(56px, 8vw, 104px); padding: 30px 0 38px; background: var(--ink); color: #cdd4ee; font-size: 15px; } footer p { max-width: 62em; } footer p + p { margin-top: 8px; }
 .touch { display: none; }
-@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } .keys { display: none; } }
+.code { position: relative; } .copy { position: absolute; right: 8px; top: 8px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 4px; background: #33406b; color: #fff; font: inherit; font-size: 14px; cursor: pointer; } .copy:hover { background: #43528a; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } pre { padding-bottom: 58px; white-space: pre-wrap; } .copy { top: auto; bottom: 26px; } .code pre { margin-bottom: 18px; } }
 @media (max-width: 820px), (hover: none) { .mouse { display: none !important; } .touch { display: block; } }
 </style>
 </head>
 <body>
-<div class="top"><div class="in">
-  <nav><b>whopainted</b><a href="#video" class="mouse">Watch the video</a><a href="#yours">Use it on your project</a><a href="https://github.com/quant-vivek/whopainted">GitHub</a></nav>
-  <h1>Point at any part of a web page and scroll it back in time</h1>
-  <p class="lead mouse">This is a real React app with three years of git history. Point at the empty space under its menu and scroll down.</p>
-  <p class="lead touch">Only that part goes back through its git history. Trying it needs a mouse or a trackpad, so here is a one-minute video.</p>
-  <div class="stage mouse" id="stage"></div>
-  <video class="touch" controls playsinline preload="none" poster="poster.jpg" src="video.mp4"></video>
-  <p class="keys mouse"><span><kbd>+</kbd> takes the bigger part around it</span><span><kbd>[</kbd> <kbd>]</kbd> one step back or forward</span><span><kbd>Esc</kbd> stops, so the page scrolls as usual</span></p>
+<div class="top"><div class="wide">
+  <nav><b>whopainted</b><a href="#video" class="mouse">Video</a><a href="#yours">Use it on your project</a><a href="https://github.com/quant-vivek/whopainted">GitHub</a></nav>
+  <div class="hero">
+    <div>
+      <h1>Scroll any part of a web page back in time</h1>
+      <p class="lead mouse">This is a real React app with three years of git history. Point below the last item of its menu and scroll down. Only the menu changes.</p>
+      <p class="lead touch">Only that part goes back through its git history. Trying it needs a mouse or a trackpad, so here is a one-minute video.</p>
+      <button class="play mouse" id="play" type="button" disabled>Loading the app</button>
+      <p class="keys mouse"><span><kbd>+</kbd> take the bigger part around it</span><span><kbd>[</kbd> <kbd>]</kbd> one step back or forward</span><span><kbd>Esc</kbd> stop, so the page scrolls as usual</span></p>
+    </div>
+    <div class="stage mouse" id="stage"></div>
+    <video class="touch" controls playsinline preload="none" poster="poster.jpg" src="video.mp4"></video>
+  </div>
 </div></div>
 
 <section>
@@ -92,15 +110,14 @@ footer { margin-top: clamp(56px, 8vw, 104px); padding: 30px 0 38px; background: 
 <section id="yours"><div class="in two">
   <div>
     <h2>Use it on your project</h2>
-    <p>Run this in the folder of your project. Nothing is added to your app, and your code is only read.</p>
-<pre tabindex="0"><code>npx playwright@1.57 install chromium
-npx github:quant-vivek/whopainted --few 8</code></pre>
+    <p>Run this in the folder of your project. Nothing is added to your app, and your code is only read. It needs git, Node 20 or newer, and Chrome or Edge.</p>
+<div class="code"><pre tabindex="0"><code id="commands">npx github:quant-vivek/whopainted --few 8</code></pre><button class="copy" id="copy" type="button">Copy</button></div>
     <p>That opens 8 versions, to see if it works for you. Leave out <code>--few 8</code> for the whole history. The first time takes a while, about 25 minutes for the 386 commits above, because every version is built with the packages it had.</p>
   </div>
   <div>
     <h3>What to know first</h3>
     <ul>
-      <li>It works with Vite and an npm or pnpm lockfile, and with plain HTML. Not with yarn or Next.js yet.</li>
+      <li>It works with Vite and an npm or pnpm lockfile, and with plain HTML. Not with yarn, Next.js or an app inside a monorepo yet. It tells you so before it starts.</li>
       <li>It opens the home page only, and nothing behind a login.</li>
       <li>It sees commits, not changes you have not committed.</li>
       <li>It runs the build code of old versions, so use it on projects you trust. On macOS those builds get no network and cannot read your home folder. On other systems there is no such fence.</li>
@@ -117,17 +134,77 @@ npx github:quant-vivek/whopainted --few 8</code></pre>
 <script>{
   const WIDTH = 1280; const HEIGHT = 800;
   const stage = document.getElementById('stage');
+  const play = document.getElementById('play');
+  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
   if (matchMedia('(min-width: 821px) and (hover: hover)').matches) {
     const frame = Object.assign(document.createElement('iframe'), { src: 'app/', title: 'shadcn-admin with its history', allow: 'clipboard-write' });
+    const hand = document.createElement('div');
+    hand.className = 'hand';
+    hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.400.900L16.500 21l-3 1.400-3.800-7.200L5 19.500z" fill="#17203d" stroke="#fff" stroke-width="1.600"/></svg>';
+    let scale = 1;
     const fit = () => {
-      const scale = Math.min(1, stage.clientWidth / WIDTH);
+      const room = stage.parentElement.clientWidth - (innerWidth > 1080 ? stage.previousElementSibling.offsetWidth + parseFloat(getComputedStyle(stage.parentElement).columnGap) : 0);
+      // The whole app stays on one screen, so that nobody has to look for the part to point at.
+      scale = Math.min(1.2, room / WIDTH, Math.max(0.55, (innerHeight - (innerWidth > 1080 ? stage.parentElement : stage).getBoundingClientRect().top - scrollY - 28) / HEIGHT));
       frame.style.cssText = `width:${WIDTH}px;height:${HEIGHT}px;transform:scale(${scale})`;
+      stage.style.width = `${WIDTH * scale}px`;
       stage.style.height = `${HEIGHT * scale}px`;
     };
-    stage.append(frame);
+    stage.append(frame, hand);
     fit();
     addEventListener('resize', fit);
+
+    let turn = 0; // each play has its own number, and stops when that is no longer the current one
+    let at = [900, 620];
+    const app = () => frame.contentWindow;
+    const say = (name) => frame.contentDocument.querySelector('whopainted-layer').shadowRoot.querySelector(name)?.textContent;
+    const moveTo = (x, y) => {
+      at = [x, y];
+      hand.style.transform = `translate(${x * scale - 6}px, ${y * scale - 3}px)`;
+      app().dispatchEvent(new (app().PointerEvent)('pointermove', { clientX: x, clientY: y }));
+    };
+    const glide = async (x, y, mine) => {
+      const from = at;
+      for (let step = 1; step <= 45 && mine === turn; step += 1) { const t = step / 45; const ease = t * t * (3 - 2 * t); moveTo(from[0] + (x - from[0]) * ease, from[1] + (y - from[1]) * ease); await wait(16); }
+    };
+    const scroll = (amount) => app().dispatchEvent(new (app().WheelEvent)('wheel', { deltaY: amount, cancelable: true }));
+    const stop = () => { turn += 1; hand.classList.remove('on'); play.textContent = 'Play it for me'; play.disabled = false; };
+    const show = async () => {
+      const mine = turn += 1;
+      play.disabled = true; play.textContent = 'Playing';
+      at = [900, 620]; hand.classList.add('on');
+      await glide(200, 640, mine); await wait(500);
+      for (let step = 0; step < 29 && mine === turn; step += 1) {
+        scroll(70);
+        await wait(step < 4 ? 420 : 210);
+        if (/April 2024/.test(say('.date'))) await wait(1900);
+      }
+      if (mine !== turn) return;
+      await wait(300); scroll(-70); await wait(2400); // the very first look
+      for (let step = 0; step < 29 && mine === turn; step += 1) { scroll(-70); await wait(28); }
+      await wait(700);
+      if (mine === turn) { moveTo(1000, 8); stop(); play.textContent = 'Play it again'; }
+    };
+    play.addEventListener('click', show);
+
+    frame.addEventListener('load', async () => {
+      while (!frame.contentDocument.querySelector('whopainted-layer[data-ready]')) await wait(120);
+      stage.classList.add('ready');
+      // A real hand takes over at once.
+      app().addEventListener('pointermove', (event) => { if (event.isTrusted && play.disabled) stop(); }, true);
+      stop();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !stage.matches(':hover') && scrollY < 200) show();
+    });
   }
+
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    const done = await navigator.clipboard.writeText(document.getElementById('commands').textContent).then(() => true, () => false);
+    copy.textContent = done ? 'Copied' : 'Select and copy';
+    setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+  });
+
   const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   fetch('app/__wp/history.json').then((answer) => answer.json()).then(({ elements, versions, pictures }) => {
     const { looks } = elements.reduce((most, one) => (one.looks.length > most.looks.length ? one : most));

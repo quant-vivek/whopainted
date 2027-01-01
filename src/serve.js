@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { inject } from './inject.js';
 import { requestAbout } from './request.js';
 import { serveFolder } from './server.js';
 import { sameStart } from './same-start.js';
@@ -28,7 +29,7 @@ function frameOf(view) {
 const routes = {
   '/': async () => {
     const page = await readFile(join(out, 'site', 'index.html'), 'utf8');
-    return { type: 'text/html; charset=utf-8', body: page.replace(/<head([^>]*)>/i, '<head$1><script src="/__wp/before.js"></script><script type="module" src="/__wp/rewind.js"></script>') };
+    return { type: 'text/html; charset=utf-8', body: inject(page, '<script src="/__wp/before.js"></script><script type="module" src="/__wp/rewind.js"></script>') };
   },
   '/__wp/frame.html': () => ({ type: 'text/html; charset=utf-8', body: `<!doctype html><title>whopainted</title><body style="margin:0;height:100vh;overflow:hidden;background:#dfe3ee"><script>(${frameOf})(${JSON.stringify(history.view)})</script>` }),
   '/__wp/history.json': () => ({ type: 'application/json', body: JSON.stringify(history) }),
@@ -43,5 +44,9 @@ for (const one of history.elements) {
     routes[`/__wp/looks/${picture}.png`] = async () => ({ type: 'image/png', body: await readFile(join(out, 'looks', `${picture}.png`)) });
   }
 }
-const { url } = await serveFolder(join(out, 'site'), { port: Number(process.env.PORT ?? 4848), routes, oneApp: true });
+const port = Number(process.env.PORT ?? 4848);
+const { url } = await serveFolder(join(out, 'site'), { port, routes, oneApp: true }).catch((error) => {
+  console.error(error.code === 'EADDRINUSE' ? `Port ${port} is in use already. Choose another one, for example --port ${port + 1}.` : error.message);
+  process.exit(1);
+});
 console.log(`Open ${url}, point at anything and scroll.`);

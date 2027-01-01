@@ -13,7 +13,7 @@ export const isNatural = (voice = '') => /^[ab][fm]_/.test(voice);
 
 /** Writes each text to its own sound file. */
 export async function sayNaturally(texts, files, voice) {
-  if (!existsSync(home)) throw new Error('The natural voice is not installed. See src/natural.js for how.');
+  if (!existsSync(home)) throw new Error('The natural voice is not installed. See tools/natural.js for how.');
   const { KokoroTTS } = await import(pathToFileURL(home));
   const speaker = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' });
   for (const [at, text] of texts.entries()) await (await speaker.generate(text, { voice })).save(files[at]);
