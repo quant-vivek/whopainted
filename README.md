@@ -5,7 +5,7 @@ the live page around it stays as it is today.
 
 **[Try it in your browser](https://quant-vivek.github.io/whopainted/)** on a real React app with three years of history.
 
-[![The sidebar of a dashboard shown as it was in April 2024, inside the page of today](https://quant-vivek.github.io/whopainted/poster.jpg)](https://quant-vivek.github.io/whopainted/)
+[![Scrolling over the sidebar of a dashboard: only the sidebar goes back to its dark design of 2024](https://quant-vivek.github.io/whopainted/demo.gif)](https://quant-vivek.github.io/whopainted/)
 
 Found a look you liked better? **Bring this back** copies a request for Claude Code, Cursor or any other coding agent,
 with the commit, pictures of then and now, and the files where that part was written.
@@ -24,7 +24,16 @@ time takes a while, because each version is built with the packages it had at th
 one project, 25 minutes for 386 commits of another. Builds are kept in `~/.cache/whopainted`, so the next run takes a minute
 or two. Delete that folder to get the space back.
 
-It needs Node 20 or newer and git. It works with Vite and an npm or pnpm lockfile, and with plain HTML.
+It needs Node 20 or newer and git.
+
+| Your project | |
+| --- | --- |
+| Vite with npm or pnpm | works, tested with React; Vue and others should too, but nobody has tried |
+| Plain HTML, CSS and JavaScript | works |
+| yarn or bun, Next.js, an app inside a monorepo | not yet, and it tells you so before it starts |
+| Pages behind a login, or that need a server to show anything | not yet |
+
+Missing yours? [Say so](https://github.com/quant-vivek/whopainted/issues), that decides what comes next.
 
 | Key | Does |
 | --- | --- |
@@ -63,32 +72,16 @@ code, in two files, with the type-check and build passing.
 
 ## Limits
 
-- Building works for Vite with an npm or pnpm lockfile. Not for yarn, Next.js or webpack yet.
-- It sees commits only, not changes you have not committed.
-- Only the page at `/` is captured. Shared parts such as a sidebar keep their history on other pages.
-- Nothing that needs a login, a database or its own server.
-- Commits that do not build, or lost their own stylesheet, are skipped. The note says so when a change may be theirs.
-- Captured in light mode at 1280 pixels wide. Animations and hover states are not recorded.
-- After new commits, run the capture again. Only new versions are built, but all are opened.
+- Only the home page is opened. Shared parts such as a sidebar keep their history on other pages.
+- It sees commits, not changes you have not committed.
+- Commits that do not build are skipped. The note says so when a change may be theirs.
+- It looks at light mode, at 1280 pixels wide. Animations and hover states are not recorded.
+- A change that is hard to see can be missed, and two different elements can be taken for the same one. Tell me when you find one.
+- After new commits only new versions are built, but all are opened again.
 
 ## Work on it
 
-```bash
-git clone https://github.com/quant-vivek/whopainted.git && cd whopainted && npm install
-npm test
-```
-
-The checks with a real pointer need two captured projects:
-
-```bash
-git clone https://github.com/gabrielecirulli/2048.git app/2048
-git clone https://github.com/satnaing/shadcn-admin.git app/shadcn-admin
-node src/capture.js app/2048 out/2048 && node test/rewind.browser.js
-node src/capture.js app/shadcn-admin out/shadcn-admin && node test/react.browser.js
-```
-
-`src/export.js` makes the app of the public page, `site/index.html` is the page around it, and `src/film.js` records the video
-with the script in `src/story.js`.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Thanks
 

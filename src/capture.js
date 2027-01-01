@@ -4,14 +4,15 @@ import { cp, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { buildAll, needsBuilding } from './build.js';
+import { buildAll } from './build.js';
 import { fontShelf, isFont } from './fonts.js';
-import { commits, markUnsure, unpack } from './git.js';
+import { commits, filesAt, markUnsure, unpack } from './git.js';
 import { looksTheSame, visiblePart } from './look.js';
 import { pool } from './pool.js';
 import { serveFolder } from './server.js';
 import { snapshotPage } from './snapshot.js';
 import { sameDay, steadyPage } from './steady.js';
+import { supportOf } from './support.js';
 import { sameNow, track } from './track.js';
 
 const [repo, goal] = process.argv.slice(2, 4).map((path) => resolve(path));
@@ -55,12 +56,16 @@ async function open(browser, folder) {
   const page = await context.newPage();
   let styled = true;
   page.on('response', (response) => { if (response.request().resourceType() === 'stylesheet' && !response.ok()) styled = false; });
-  await page.goto(`${site.url}/`, { waitUntil: 'load' });
+  const answer = await page.goto(`${site.url}/`, { waitUntil: 'load' });
+  if (!answer.ok()) { await context.close(); site.close(); throw new Error('no page'); }
   await page.evaluate(() => document.fonts.ready);
   await settled(page);
   const elements = await page.evaluate(snapshotPage);
   return { page, elements, styled, close: async () => { await context.close(); site.close(); } };
 }
+
+/** Ends here, without a stack of code lines that only says something to me. */
+const give = (why) => { console.error(`\n${why}`); process.exit(1); };
 
 const started = Date.now();
 const say = (text) => console.log(`${String(Math.round((Date.now() - started) / 1000)).padStart(4)}s  ${text}`);
@@ -69,7 +74,9 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(out, 'looks'), { recursive: true });
 const all = await commits(repo);
 const steps = few ? all.filter((_, at) => at % Math.ceil(all.length / few) === 0 || at === all.length - 1) : all;
-if (await needsBuilding(repo, steps.at(-1).sha)) await buildAll(repo, steps, join(cache, basename(out, '.part')), say);
+const support = supportOf(await filesAt(repo, steps.at(-1).sha));
+if (support.why) give(support.why);
+if (support.kind === 'vite') await buildAll(repo, steps, join(cache, basename(out, '.part')), say);
 else await pool(steps, WORKERS, async (step) => { step.site = join(work, step.sha); await unpack(repo, step.sha, step.site); });
 
 // Most commits do not touch the page. Those that lead to the same files as the one before are not steps.
@@ -93,6 +100,9 @@ const reasons = [...problems].sort((a, b) => b[1] - a[1]);
 for (const [problem, count] of reasons.slice(0, 5)) say(`  ${count} left out: ${problem}`);
 if (reasons.length > 5) say(`  ${reasons.slice(5).reduce((sum, [, count]) => sum + count, 0)} more left out, for ${reasons.length - 5} other reasons`);
 
+if (versions.length === 0) give('None of the versions could be shown. The lines above say why.');
+if (versions.at(-1).sha !== shown.at(-1)?.sha || steps.at(-1).problem) say(`The newest commit could not be shown, so “today” is ${versions.at(-1).sha.slice(0, 7)} of ${versions.at(-1).date.slice(0, 10)}`);
+if (versions.at(-1).elements.length < 8) say('There is very little on the home page. Does this app need a login, a server or settings to start? whopainted cannot give it those yet.');
 const latest = versions.length - 1;
 const isPart = ({ box }) => box[2] * box[3] < VIEW.width * VIEW.height * PARTLY;
 const tracks = track(versions).filter(({ seen }) => seen.at(-1).at === latest && isPart(versions[latest].elements[seen.at(-1).index]));
@@ -234,4 +244,3 @@ await rm(work, { recursive: true, force: true });
 await rm(goal, { recursive: true, force: true });
 await rename(out, goal);
 say(`${history.length} elements today, ${history.reduce((sum, one) => sum + one.looks.length, 0)} looks`);
-for (const one of [...history].sort((a, b) => b.looks.length - a.looks.length).slice(0, 40)) console.log(String(one.looks.length).padStart(3), one.today.tag.padEnd(7), one.name.slice(0, 34).padEnd(35), versions[one.looks[0].step].date.slice(0, 10), versions[one.looks[0].step].message.slice(0, 50));

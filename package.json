@@ -1,13 +1,12 @@
 {
   "name": "whopainted",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scroll any part of a web page back through its git history.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "capture": "node src/capture.js app/2048 out/2048",
-    "serve": "node src/serve.js out/2048",
-    "test": "node --test test/track.test.js test/look.test.js test/history.test.js test/request.test.js"
+    "test": "node --test test/*.test.js",
+    "test:pointer": "node test/rewind.browser.js && node test/react.browser.js"
   },
   "dependencies": {
     "playwright": "1.57",
@@ -26,5 +25,19 @@
   },
   "author": "Vivek Joshi",
   "repository": "github:quant-vivek/whopainted",
-  "homepage": "https://quant-vivek.github.io/whopainted/"
+  "homepage": "https://quant-vivek.github.io/whopainted/",
+  "bugs": "https://github.com/quant-vivek/whopainted/issues",
+  "keywords": [
+    "git",
+    "history",
+    "ui",
+    "design",
+    "vite",
+    "react",
+    "frontend",
+    "coding-agent",
+    "claude-code",
+    "cursor",
+    "visual-diff"
+  ]
 }

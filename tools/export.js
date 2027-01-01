@@ -1,14 +1,15 @@
 // Makes a captured React app into plain files for a public page, where no server of ours runs.
-// Usage: node src/export.js <capture> <folder> <address of that folder> [address of the app's repository]
+// Usage: node tools/export.js <capture> <folder> <address of that folder> [address of the app's repository]
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { buildAt } from './build.js';
-import { pool } from './pool.js';
-import { requestAbout } from './request.js';
-import { sameStart } from './same-start.js';
-import { snapshotPage } from './snapshot.js';
-import { steadyPage } from './steady.js';
+import { buildAt } from '../src/build.js';
+import { inject } from '../src/inject.js';
+import { pool } from '../src/pool.js';
+import { requestAbout } from '../src/request.js';
+import { sameStart } from '../src/same-start.js';
+import { snapshotPage } from '../src/snapshot.js';
+import { steadyPage } from '../src/steady.js';
 
 const [from, to] = process.argv.slice(2, 4).map((path) => resolve(path));
 const address = new URL(process.argv[4]);
@@ -23,10 +24,10 @@ await mkdir(join(ours, 'looks'), { recursive: true });
 await mkdir(join(ours, 'requests'));
 
 const page = await readFile(join(to, 'index.html'), 'utf8');
-await writeFile(join(to, 'index.html'), page.replace(/<head([^>]*)>/i, `<head$1><meta name="robots" content="noindex"><script src="${address.pathname}__wp/before.js"></script><script type="module" src="${address.pathname}__wp/rewind.js"></script>`));
+await writeFile(join(to, 'index.html'), inject(page, `<meta name="robots" content="noindex"><script src="${address.pathname}__wp/before.js"></script><script type="module" src="${address.pathname}__wp/rewind.js"></script>`));
 await writeFile(join(ours, 'before.js'), `(${sameStart})(${JSON.stringify(history.view)}, '/'); (${steadyPage})();`);
 await writeFile(join(ours, 'snapshot.js'), `export ${snapshotPage}`);
-await cp(new URL('track.js', import.meta.url), join(ours, 'track.js'));
+await cp(new URL('../src/track.js', import.meta.url), join(ours, 'track.js'));
 await cp(new URL('../viewer/rewind.js', import.meta.url), join(ours, 'rewind.js'));
 await writeFile(join(ours, 'history.json'), JSON.stringify({ ...history, pictures: 'webp' }));
 

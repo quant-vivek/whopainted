@@ -34,3 +34,7 @@ test('a new line of thin text in a big picture is a change, when the words chang
   assert.equal(looksTheSame(box(big), item, false), false);
   assert.equal(looksTheSame(box(big), box(big), false), true);
 });
+test('another pale background is a change, a rounding of the same one is not', () => {
+  assert.equal(looksTheSame(box({ colour: [255, 214, 224] }), box({ colour: [238, 240, 255] })), false);
+  assert.equal(looksTheSame(box({ colour: [248, 250, 252] }), box({ colour: [246, 249, 252] })), true);
+});

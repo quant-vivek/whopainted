@@ -10,15 +10,15 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { fileAt, filesAt, unpack } from './git.js';
 import { limit, pool } from './pool.js';
+import { builtWithVite } from './support.js';
 
 const run = promisify(execFile);
 const NOT_THE_PAGE = /(^|\/)(\.github|\.vscode|\.husky)\/|\.(md|test\.[jt]sx?)$|(^|\/)(eslint|\.eslint|\.prettier|prettier|knip|cz)[^/]*$/;
 const LOCKS = { pnpm: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'], npm: ['package-lock.json'] };
-const VITE = /^vite\.config\./;
 const INSTALLS = 4;
 const BUILDS = 5;
 const short = (text) => createHash('sha1').update(text).digest('hex').slice(0, 16);
@@ -36,9 +36,12 @@ export const managerOf = (files) => Object.keys(LOCKS).find((name) => files.some
 export const pageKey = (files) => short(files.filter(({ path }) => !NOT_THE_PAGE.test(path)).map(({ path, blob }) => `${blob} ${path}`).join('\n'));
 
 const nodeFolder = dirname(process.execPath);
+// npm comes with node. Started this way it needs no shell, so it is the same on every system.
+const npmFolder = [join(nodeFolder, 'node_modules', 'npm', 'bin'), join(dirname(nodeFolder), 'lib', 'node_modules', 'npm', 'bin')].find((folder) => existsSync(folder));
+const npm = (tool, rest, options) => (npmFolder ? run(process.execPath, [join(npmFolder, `${tool}-cli.js`), ...rest], options) : run(tool, rest, options));
 const plainEnvironment = (cache) => ({
-  PATH: `${nodeFolder}:/usr/bin:/bin`, HOME: join(cache, 'home'), TMPDIR: join(cache, 'tmp'), CI: '1',
-  npm_config_userconfig: '/dev/null', npm_config_manage_package_manager_versions: 'false', npm_config_pm_on_fail: 'ignore',
+  PATH: process.platform === 'win32' ? [nodeFolder, process.env.PATH].join(delimiter) : [nodeFolder, '/usr/bin', '/bin'].join(delimiter), ...(process.platform === 'win32' && { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec, USERPROFILE: join(cache, 'home'), TEMP: join(cache, 'tmp'), TMP: join(cache, 'tmp') }), HOME: join(cache, 'home'), TMPDIR: join(cache, 'tmp'), CI: '1',
+  npm_config_userconfig: join(cache, 'home', 'no-settings'), npm_config_cache: join(cache, 'npm'), npm_config_manage_package_manager_versions: 'false', npm_config_pm_on_fail: 'ignore',
 });
 
 function fenced(cache, work, command) {
@@ -65,21 +68,21 @@ async function installPackages(repo, { sha, files, manager, folder }, cache, env
   const options = { env, cwd: folder, maxBuffer: 1e8, timeout: 240_000 };
   if (manager === 'pnpm') {
     const version = pnpmFor(await fileAt(repo, sha, LOCKS.pnpm[0]));
-    await run('npx', ['--yes', `pnpm@${version}`, 'install', '--frozen-lockfile', '--ignore-scripts', '--ignore-pnpmfile', '--store-dir', join(cache, 'store')], options);
+    await npm('npx', ['--yes', `pnpm@${version}`, 'install', '--frozen-lockfile', '--ignore-scripts', '--ignore-pnpmfile', '--store-dir', join(cache, 'store')], options);
     return;
   }
   const quiet = ['--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'];
-  await run('npm', ['ci', ...quiet], options)
+  await npm('npm', ['ci', ...quiet], options)
     // Older projects were often installed with looser rules than npm has now.
-    .catch((error) => (/ERESOLVE/.test(error.stderr) ? run('npm', ['ci', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)))
+    .catch((error) => (/ERESOLVE/.test(error.stderr) ? npm('npm', ['ci', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)))
     // The lockfile was not updated together with package.json. This keeps what it does say.
-    .catch((error) => (/EUSAGE/.test(error.stderr) ? run('npm', ['install', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)));
+    .catch((error) => (/EUSAGE/.test(error.stderr) ? npm('npm', ['install', '--legacy-peer-deps', ...quiet], options) : Promise.reject(error)));
 }
 
 async function buildPage(repo, build, work, cache, env, base = '/') {
   const folder = join(work, build.sha);
   await unpack(repo, build.sha, folder);
-  await symlink(join(build.install.folder, 'node_modules'), join(folder, 'node_modules'));
+  await symlink(join(build.install.folder, 'node_modules'), join(folder, 'node_modules'), 'junction');
   const [command, ...rest] = fenced(cache, work, [process.execPath, 'node_modules/vite/bin/vite.js', 'build', '--outDir', 'whopainted-site', '--emptyOutDir', '--base', base]);
   try {
     await run(command, rest, { env, cwd: folder, maxBuffer: 1e8, timeout: 120_000 });
@@ -104,7 +107,7 @@ export async function buildAll(repo, steps, cache, say = console.log) {
     const files = await filesAt(repo, step.sha);
     const manager = managerOf(files);
     if (!manager) { step.problem = 'no pnpm or npm lockfile'; return; }
-    if (!files.some(({ path }) => VITE.test(path))) { step.problem = 'not built with Vite'; return; }
+    if (!builtWithVite(files)) { step.problem = 'not built with Vite'; return; }
     const packages = short(files.filter(({ path }) => LOCKS[manager].includes(path)).map(({ blob }) => blob).join());
     if (!installs.has(packages)) installs.set(packages, { sha: step.sha, files, manager, folder: join(cache, 'packages', packages), builds: [] });
     step.page = pageKey(files);
@@ -121,7 +124,7 @@ export async function buildAll(repo, steps, cache, say = console.log) {
   say(`${builds.size} different pages, ${total} to build, with ${todo.length} sets of packages`);
 
   if (todo.some(({ manager }) => manager === 'pnpm')) {
-    for (const version of ['8', '10', '12']) await run('npx', ['--yes', `pnpm@${version}`, '--version'], { env, cwd: cache });
+    for (const version of ['8', '10', '12']) await npm('npx', ['--yes', `pnpm@${version}`, '--version'], { env, cwd: cache });
   }
   let finished = 0;
   if (todo.length > 0) say('downloading the packages they used at the time, which takes longest');
@@ -144,11 +147,6 @@ export async function buildAll(repo, steps, cache, say = console.log) {
     if (!build) continue;
     if (build.problem) step.problem = build.problem; else step.site = build.site;
   }
-}
-
-/** Whether this project has to be built before a browser can show it. */
-export async function needsBuilding(repo, sha) {
-  return (await filesAt(repo, sha)).some(({ path }) => VITE.test(path));
 }
 
 /** Builds one version for another address, such as a folder of a public site. */

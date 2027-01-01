@@ -1,0 +1,22 @@
+name: It did not work on my project
+description: Tell what your project is built with and what whopainted said
+labels: [project]
+body:
+  - type: textarea
+    id: said
+    attributes:
+      label: What did it say?
+      description: The lines it printed. Leave out anything private.
+      render: text
+    validations: { required: true }
+  - type: input
+    id: kind
+    attributes: { label: What is the project built with?, placeholder: "React, Vite 7, npm" }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [macOS, Linux, Windows] }
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes: { label: Link to the project, description: Only if it is public. It helps a lot. }
