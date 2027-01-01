@@ -13,9 +13,9 @@ Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/746caf5f0bce587f.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/a99b0219d16ea6c4.webp
 
-Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/features/dashboard/index.tsx`:
-- src/features/dashboard/index.tsx
+Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/components/ui/tabs.tsx`:
 - src/components/ui/tabs.tsx
+- src/features/dashboard/index.tsx
 
 Measured on the outermost element:
 - text colour: oklch(0.129 0.042 264.695) then, oklab(0.129 -0.0038832 -0.0418201 / 0.6) today

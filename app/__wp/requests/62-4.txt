@@ -9,7 +9,7 @@ The look to bring back is from commit 3168152bf1 (16 April 2025, "build: upgrade
 It was changed by commit 969dba1079 (25 July 2025, "refactor!: replace tabler icons with lucide icons (#183)").
 
 Open both pictures first:
-- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/5cecdfc2cd431235.webp
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/5b4c277cd73aee5b.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/bc4028af41df29ad.webp
 
 How to do it:

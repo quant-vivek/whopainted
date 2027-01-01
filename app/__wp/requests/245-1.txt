@@ -11,7 +11,7 @@ It was changed by commit 936d95770c (25 March 2025, "fix: add fallback font for 
 
 Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/a22200fffbb8b3c4.webp
-- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/050a0b4ea46207d2.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/054fd3a857771ea4.webp
 
 Measured on the outermost element:
 - the page behind it: rgb(244, 244, 245) then, rgb(241, 245, 249) today

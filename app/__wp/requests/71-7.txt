@@ -15,8 +15,8 @@ Open both pictures first:
 
 Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/features/dashboard/index.tsx`:
 - src/features/dashboard/index.tsx
-- src/components/ui/tabs.tsx
 - src/components/ui/card.tsx
+- src/components/ui/tabs.tsx
 - src/features/dashboard/components/recent-sales.tsx
 
 Measured on the outermost element:

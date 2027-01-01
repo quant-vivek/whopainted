@@ -16,8 +16,8 @@ Open both pictures first:
 Where it was probably written at the time. Read these with git, for example `git show e8bf4b3f7d:src/components/nav.tsx`:
 - src/components/nav.tsx
 - src/data/sidelinks.tsx
-- src/pages/tasks/index.tsx
-- src/pages/auth/otp.tsx
+- src/pages/extra-components/index.tsx
+- src/pages/chats/index.tsx
 
 Measured on the outermost element:
 - the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today

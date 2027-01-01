@@ -13,11 +13,11 @@ Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/e2bbd7fe20d58541.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/18a73cdb5a51ddf7.webp
 
-Where it was probably written at the time. Read these with git, for example `git show 546842f14f:src/components/layout/nav-user.tsx`:
-- src/components/layout/nav-user.tsx
-- src/components/layout/team-switcher.tsx
+Where it was probably written at the time. Read these with git, for example `git show 546842f14f:src/components/layout/app-sidebar.tsx`:
 - src/components/layout/app-sidebar.tsx
 - src/components/profile-dropdown.tsx
+- src/components/layout/nav-user.tsx
+- src/components/layout/team-switcher.tsx
 
 Measured on the outermost element:
 - the page behind it: rgb(250, 250, 250) then, rgb(255, 255, 255) today

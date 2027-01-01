@@ -15,9 +15,9 @@ Open both pictures first:
 
 Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/components/ui/card.tsx`:
 - src/components/ui/card.tsx
-- src/components/ui/dialog.tsx
 - src/features/dashboard/components/overview.tsx
 - src/features/dashboard/index.tsx
+- src/components/ui/dialog.tsx
 
 Measured on the outermost element:
 - size: 560 × 446 px then, 555 × 448 px today

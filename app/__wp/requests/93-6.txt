@@ -16,8 +16,8 @@ Open both pictures first:
 Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/features/dashboard/index.tsx`:
 - src/features/dashboard/index.tsx
 - src/components/ui/card.tsx
-- src/features/users/components/data-table-faceted-filter.tsx
 - src/features/dashboard/components/recent-sales.tsx
+- src/features/users/components/data-table-faceted-filter.tsx
 
 Measured on the outermost element:
 - size: 236 × 150 px then, 234 × 150 px today

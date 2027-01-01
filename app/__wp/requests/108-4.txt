@@ -15,9 +15,9 @@ Open both pictures first:
 
 Where it was probably written at the time. Read these with git, for example `git show 9779199306:src/components/ui/card.tsx`:
 - src/components/ui/card.tsx
+- src/components/ui/dialog.tsx
 - src/features/dashboard/components/overview.tsx
 - src/features/dashboard/index.tsx
-- src/components/ui/dialog.tsx
 
 Measured on the outermost element:
 - background: rgb(255, 255, 255) then, oklch(1 0 0) today

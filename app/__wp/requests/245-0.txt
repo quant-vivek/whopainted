@@ -11,7 +11,7 @@ It was changed by commit 728a025492 (12 December 2024, "fix: update `/dashboard`
 
 Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/36f04c6ee4a4525a.webp
-- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/050a0b4ea46207d2.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/054fd3a857771ea4.webp
 
 Measured on the outermost element:
 - the page behind it: rgb(250, 250, 250) then, rgb(241, 245, 249) today

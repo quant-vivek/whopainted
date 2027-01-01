@@ -13,9 +13,9 @@ Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/3c3ffb6edac0b6cc.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/b2979a8207c5e18a.webp
 
-Where it was probably written at the time. Read these with git, for example `git show 380e786e1c:src/components/ui/tabs.tsx`:
-- src/components/ui/tabs.tsx
+Where it was probably written at the time. Read these with git, for example `git show 380e786e1c:src/pages/dashboard/main-panel.tsx`:
 - src/pages/dashboard/main-panel.tsx
+- src/components/ui/tabs.tsx
 
 Measured on the outermost element:
 - the page behind it: rgb(30, 41, 59) then, rgb(241, 245, 249) today

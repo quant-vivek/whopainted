@@ -7,7 +7,7 @@ The part, as it is today on the page `/`:
 - words in it: Dashboard
 
 The look to bring back is from commit 1143a4add3 (1 February 2024, "fix: solve text overflow issue when nav text is long").
-It was changed by commit 4fd9ad288e (6 February 2024, "refactor: update major layouts and styling").
+It was changed by commit 4871c38e23 (1 February 2024, "feat: add email + password sign in page").
 
 Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/f55064232659af46.webp

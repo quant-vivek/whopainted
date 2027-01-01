@@ -1,0 +1,26 @@
+Bring back an earlier look of one part of this app. Change only that part.
+
+The app: https://github.com/satnaing/shadcn-admin
+
+The part, as it is today on the page `/`:
+- element: `<svg class="lucide lucide-layout-dashboard">`
+
+The look to bring back is from commit 728a025492 (12 December 2024, "fix: update `/dashboard` route to just `/`").
+It was changed by commit 3168152bf1 (16 April 2025, "build: upgrade Tailwind CSS to v4 (#125)").
+
+Open both pictures first:
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/1452c7c7637fe4d3.webp
+- today: https://quant-vivek.github.io/whopainted/app/__wp/looks/13917c31d03b88b1.webp
+
+Measured on the outermost element:
+- the page behind it: rgb(244, 244, 245) then, rgb(241, 245, 249) today
+- text colour: rgb(24, 24, 27) then, oklch(0.208 0.042 265.755) today
+- font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" then, Inter, "sans-serif" today
+
+How to do it:
+1. Do not revert or check out the old commit. Write the old look into today's code.
+2. Bring back how it looks: colours, spacing, sizes, shapes and arrangement. Keep today's words, links, data and behaviour.
+3. Use the packages and components the app has today, even if the old code used others.
+4. If the component is shared, make sure the other places that use it look the same as before.
+5. Run the project's own checks, then open the page and compare it with the "then" picture.
+6. Say what you changed, and what you could not bring back.

@@ -9,7 +9,7 @@ The look to bring back is from commit 546842f14f (23 November 2024, "refactor!: 
 It was changed by commit be22e75662 (14 December 2024, "fix: merge two button components into one (#60)").
 
 Open both pictures first:
-- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/6fb88905437bd180.webp
+- then: https://quant-vivek.github.io/whopainted/app/__wp/looks/08bb7eafb1248164.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/389dd342859b7039.webp
 
 Measured on the outermost element:

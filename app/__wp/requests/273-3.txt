@@ -13,9 +13,9 @@ Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/41023253fae950b5.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/0fdcb95c06dbbacb.webp
 
-Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/components/layout/data/sidebar-data.ts`:
-- src/components/layout/data/sidebar-data.ts
+Where it was probably written at the time. Read these with git, for example `git show 3168152bf1:src/components/ui/sidebar.tsx`:
 - src/components/ui/sidebar.tsx
+- src/components/layout/data/sidebar-data.ts
 
 Measured on the outermost element:
 - size: 222 × 32 px then, 224 × 32 px today

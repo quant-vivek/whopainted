@@ -13,9 +13,9 @@ Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/b572fb9610e1b31c.webp
 - today: https://quant-vivek.github.io/whopainted/app/__wp/looks/7cf7ebe9efa95de2.webp
 
-Where it was probably written at the time. Read these with git, for example `git show 4fd9ad288e:src/components/ui/card.tsx`:
-- src/components/ui/card.tsx
+Where it was probably written at the time. Read these with git, for example `git show 4fd9ad288e:src/pages/dashboard/main-panel.tsx`:
 - src/pages/dashboard/main-panel.tsx
+- src/components/ui/card.tsx
 
 Measured on the outermost element:
 - the page behind it: rgb(2, 8, 23) then, rgb(255, 255, 255) today

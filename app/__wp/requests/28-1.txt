@@ -6,7 +6,7 @@ The part, as it is today on the page `/`:
 - element: `<svg class="lucide lucide-layout-dashboard">`
 
 The look to bring back is from commit 031155880e (29 January 2024, "feat(ui): add dark mode").
-It was changed by commit 546842f14f (23 November 2024, "refactor!: reorganize project to feature-based structure"), or by one of the 1 commit(s) right before that one.
+It was changed by commit 6e5de36e40 (30 January 2024, "feat: add check current active nav hook").
 
 Open both pictures first:
 - then: https://quant-vivek.github.io/whopainted/app/__wp/looks/b70a388bb73c86ff.webp

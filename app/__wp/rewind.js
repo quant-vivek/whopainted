@@ -369,6 +369,6 @@ new MutationObserver(lookAgain).observe(document.body, { childList: true, subtre
 setOn(true);
 host.dataset.ready = 'yes';
 
-// The rest arrives while nobody is waiting for it, the parts with most history first.
-const order = [...history.elements].sort((a, b) => b.looks.length - a.looks.length).flatMap((one) => one.looks);
+// The parts with most history arrive while nobody is waiting for them. The others come when they are pointed at.
+const order = [...history.elements].sort((a, b) => b.looks.length - a.looks.length).flatMap((one) => one.looks).slice(0, 150);
 for (let at = 0; at < order.length; at += 6) await Promise.all(order.slice(at, at + 6).map(pictureOf));
