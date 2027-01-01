@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { launch } from '../src/browser.js';
 import { supportOf } from '../src/support.js';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { few: { type: 'string' }, port: { type: 'string', default: '4848' }, help: { type: 'boolean', short: 'h' } } });
@@ -25,13 +25,14 @@ const git = (...rest) => execFileSync('git', ['-C', resolve(positionals[0] ?? '.
 let repo; let head;
 try { repo = git('rev-parse', '--show-toplevel'); head = git('rev-parse', 'HEAD'); } catch { stop('This folder is not a git project with commits.'); }
 if (values.few && !(Number(values.few) >= 2)) stop('--few needs a number of 2 or more.');
-if (!existsSync(chromium.executablePath())) stop('It needs a browser to open old versions in. Install it once with:\n\n  npx playwright@1.57 install chromium\n');
 
 const files = git('ls-tree', '-r', '--name-only', 'HEAD').split('\n').map((path) => ({ path }));
 const { why } = supportOf(files);
 if (why) stop(`${why}\n\nTell me if you would like to see that change: https://github.com/quant-vivek/whopainted/issues`);
 const count = Number(git('rev-list', '--count', '--first-parent', 'HEAD'));
 if (!values.few && count > 500) console.log(`This project has ${count} commits, which can take hours the first time. Try --few 20 first.`);
+
+await launch().then((browser) => browser.close(), (error) => stop(error.message));
 
 const home = join(homedir(), '.cache', 'whopainted');
 const name = `${basename(repo)}-${createHash('sha1').update(repo).digest('hex').slice(0, 8)}`;

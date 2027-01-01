@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/track.test.js test/look.test.js test/history.test.js test/request.test.js test/support.test.js",
     "test:pointer": "node test/rewind.browser.js && node test/react.browser.js"
   },
   "dependencies": {

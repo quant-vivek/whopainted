@@ -2,7 +2,6 @@
 
 ```bash
 npm install
-npx playwright install chromium
 npm test                        # the parts, one second
 node test/whole.browser.js      # from the command to a working rewind, on a small project it writes itself
 ```

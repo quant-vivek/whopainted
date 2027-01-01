@@ -15,7 +15,6 @@ with the commit, pictures of then and now, and the files where that part was wri
 Run this in the folder of your project. Nothing is added to your app, and your code is only read.
 
 ```bash
-npx playwright@1.57 install chromium
 npx github:quant-vivek/whopainted --few 8
 ```
 
@@ -24,7 +23,7 @@ time takes a while, because each version is built with the packages it had at th
 one project, 25 minutes for 386 commits of another. Builds are kept in `~/.cache/whopainted`, so the next run takes a minute
 or two. Delete that folder to get the space back.
 
-It needs Node 20 or newer and git.
+It needs git, Node 20 or newer, and Chrome or Edge. Without those two browsers, run `npx playwright@1.57 install chromium` once.
 
 | Your project | |
 | --- | --- |

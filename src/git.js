@@ -14,9 +14,12 @@ export async function commits(repo) {
   });
 }
 
+/** Removes a folder of ours. Windows can hold on to one for a moment, and a leftover is no reason to stop. */
+export const clear = (folder) => rm(folder, { recursive: true, force: true, maxRetries: 8, retryDelay: 120 }).catch(() => {});
+
 /** Unpack one version into its own folder. The repository itself is never touched. */
 export async function unpack(repo, sha, folder) {
-  await rm(folder, { recursive: true, force: true });
+  await clear(folder);
   await mkdir(folder, { recursive: true });
   await new Promise((resolve, reject) => {
     const git = spawn('git', ['-C', repo, 'archive', sha]);

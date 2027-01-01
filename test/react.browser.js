@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from '../src/browser.js';
 
 const server = spawn('node', ['src/serve.js', process.argv[2] ?? 'out/shadcn-admin'], { env: { ...process.env, PORT: '4852' }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((resolve) => server.stdout.once('data', resolve));
-const browser = await chromium.launch();
+const browser = await launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
 const page = await context.newPage();
 page.setDefaultTimeout(8000);

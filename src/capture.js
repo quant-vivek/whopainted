@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { cp, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { chromium } from 'playwright';
+import { launch } from './browser.js';
 import { buildAll } from './build.js';
 import { fontShelf, isFont } from './fonts.js';
-import { commits, filesAt, markUnsure, unpack } from './git.js';
+import { clear, commits, filesAt, markUnsure, unpack } from './git.js';
 import { looksTheSame, visiblePart } from './look.js';
 import { pool } from './pool.js';
 import { serveFolder } from './server.js';
@@ -70,7 +70,7 @@ const give = (why) => { console.error(`\n${why}`); process.exit(1); };
 const started = Date.now();
 const say = (text) => console.log(`${String(Math.round((Date.now() - started) / 1000)).padStart(4)}s  ${text}`);
 const work = join(tmpdir(), `whopainted-${process.pid}`);
-await rm(out, { recursive: true, force: true });
+await clear(out);
 await mkdir(join(out, 'looks'), { recursive: true });
 const all = await commits(repo);
 const steps = few ? all.filter((_, at) => at % Math.ceil(all.length / few) === 0 || at === all.length - 1) : all;
@@ -81,7 +81,7 @@ else await pool(steps, WORKERS, async (step) => { step.site = join(work, step.sh
 
 // Most commits do not touch the page. Those that lead to the same files as the one before are not steps.
 const shown = steps.filter(({ site }) => site).filter((step, at, all) => step.site !== all[at - 1]?.site);
-const browser = await chromium.launch();
+const browser = await launch();
 await pool(shown, WORKERS, async (step) => {
   const opened = await open(browser, step.site).catch(() => null);
   // A version that lost its own stylesheet shows a mistake in the commit, not a design.
@@ -240,7 +240,7 @@ await writeFile(join(out, 'details.json'), JSON.stringify({ repo, details }));
 await cp(versions[latest].site, join(out, 'site'), { recursive: true });
 const used = new Set(history.flatMap(({ looks }) => looks.map(({ picture }) => `${picture}.png`)));
 for (const name of await readdir(join(out, 'looks'))) if (!used.has(name)) await rm(join(out, 'looks', name));
-await rm(work, { recursive: true, force: true });
-await rm(goal, { recursive: true, force: true });
+await clear(work);
+await clear(goal);
 await rename(out, goal);
 say(`${history.length} elements today, ${history.reduce((sum, one) => sum + one.looks.length, 0)} looks`);

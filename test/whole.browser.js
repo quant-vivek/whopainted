@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launch } from '../src/browser.js';
 
 const folder = realpathSync(mkdtempSync(join(tmpdir(), 'whopainted-whole-')));
 const repo = join(folder, `shop-${process.pid}`);
@@ -50,7 +50,7 @@ try {
   });
   await check('the project itself is not touched', async () => assert.equal(git('status', '--short'), ''));
 
-  browser = await chromium.launch();
+  browser = await launch();
   const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = []; tab.on('pageerror', (error) => errors.push(error.message));
   const note = (selector) => tab.locator(`whopainted-layer ${selector}`);

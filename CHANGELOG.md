@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Uses the Chrome or Edge you have, so there is nothing else to install.
 - Says before it starts when a project cannot be shown, and why: Next.js, yarn, bun, monorepos, no lockfile, no web page.
   Before, some of these ended in a crash or in a page that said “Not found”.
 - Works on pages without a `<head>` tag.

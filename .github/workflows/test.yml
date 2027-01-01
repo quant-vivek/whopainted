@@ -39,5 +39,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      # With the Chrome that is on the machine, as for most people who try it.
       - run: node test/whole.browser.js

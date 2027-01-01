@@ -1,12 +1,12 @@
 // Drives the demo with a real pointer and wheel. Run with `node test/rewind.browser.js [folder for pictures]`.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { launch } from '../src/browser.js';
 
 const shots = process.argv[2];
 const server = spawn('node', ['src/serve.js', 'out/2048'], { env: { ...process.env, PORT: '4849' }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((resolve) => server.stdout.once('data', resolve));
-const browser = await chromium.launch();
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 const problems = [];
 page.on('pageerror', (error) => problems.push(error.message));

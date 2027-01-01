@@ -8,11 +8,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { fileAt, filesAt, unpack } from './git.js';
+import { clear, fileAt, filesAt, unpack } from './git.js';
 import { limit, pool } from './pool.js';
 import { builtWithVite } from './support.js';
 
@@ -62,7 +62,7 @@ export function reasonOf({ stderr = '', stdout = '', message = '' }) {
 
 /** Installs one set of packages exactly as its lockfile says. Scripts that come with packages never run. */
 async function installPackages(repo, { sha, files, manager, folder }, cache, env) {
-  await rm(folder, { recursive: true, force: true });
+  await clear(folder);
   await mkdir(folder, { recursive: true });
   for (const name of ['package.json', ...LOCKS[manager]]) if (files.some(({ path }) => path === name)) await writeFile(join(folder, name), await fileAt(repo, sha, name));
   const options = { env, cwd: folder, maxBuffer: 1e8, timeout: 240_000 };
@@ -91,7 +91,7 @@ async function buildPage(repo, build, work, cache, env, base = '/') {
   } catch (error) {
     build.problem = `build: ${reasonOf(error)}`;
   }
-  await rm(folder, { recursive: true, force: true });
+  await clear(folder);
 }
 
 /** Gives each step a `site` folder, or a `problem` that says why it has none. */
@@ -139,9 +139,9 @@ export async function buildAll(repo, steps, cache, say = console.log) {
       if (finished === total || finished % Math.max(1, Math.round(total / 12)) === 0) say(`${finished} of ${total} built`);
     })));
     // A set of packages takes hundreds of megabytes, and is not needed again once its pages are built.
-    await rm(install.folder, { recursive: true, force: true });
+    await clear(install.folder);
   });
-  await rm(work, { recursive: true, force: true });
+  await clear(work);
   for (const step of steps) {
     const build = builds.get(step.page);
     if (!build) continue;
@@ -157,7 +157,7 @@ export async function buildAt(repo, sha, cache, base, site) {
   const build = { sha, site, install: { sha, files, manager: managerOf(files), folder: join(cache, 'packages', 'one') } };
   await installPackages(repo, build.install, cache, env);
   await buildPage(repo, build, work, cache, env, base);
-  await rm(build.install.folder, { recursive: true, force: true });
-  await rm(work, { recursive: true, force: true });
+  await clear(build.install.folder);
+  await clear(work);
   if (build.problem) throw new Error(build.problem);
 }
