@@ -5,6 +5,7 @@ npm install
 npm test                        # the parts, one second
 node test/whole.browser.js      # from the command to a working rewind, on a small project it writes itself
                                 # add pnpm, yarn or yarn-modern to try another package manager
+node test/frames.browser.js     # a page with frames that lead back to itself
 ```
 
 Before a bigger change, open an issue, so that we can agree on it first.

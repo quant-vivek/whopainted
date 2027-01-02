@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mjs': 'text/javascript', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
@@ -12,7 +12,12 @@ export function serveFolder(folder, { port = 0, routes = {}, oneApp = false } = 
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
     let path = decodeURIComponent(url.pathname);
-    if (oneApp && !extname(path) && !routes[path] && request.headers.accept?.includes('text/html')) path = '/';
+    if (oneApp && !extname(path) && !routes[path] && request.headers.accept?.includes('text/html')) {
+      // A folder can have a page of its own, such as a demo that is shown in a frame.
+      const own = path !== '/' && await stat(join(folder, normalize(path), 'index.html')).then((found) => found.isFile(), () => false);
+      if (own && !path.endsWith('/')) { response.writeHead(302, { location: `${url.pathname}/${url.search}` }).end(); return; }
+      if (!own) path = '/';
+    }
     try {
       if (routes[path]) {
         const { type, body } = await routes[path](url);
