@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- A page that shows one of its own folders in a frame no longer opens itself inside itself until the capture hangs.
+
 ## 0.3.0
 
 - Works with yarn, both classic (1) and modern (2 and newer). The yarn and the plugins that a project brings never run.

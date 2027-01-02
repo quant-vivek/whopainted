@@ -46,13 +46,16 @@ async function settled(page) {
 const cache = resolve(process.env.WHOPAINTED_CACHE ?? '.cache');
 const font = fontShelf(join(cache, 'fonts'));
 
+/** A frame whose address leads back to the page shows the page again, with that frame in it, and so on. Once is enough. */
+const endless = (request) => request.resourceType() === 'document' && Boolean(request.frame().parentFrame()?.parentFrame());
+
 /** Opens one version the same way every time: same size, time and random numbers, nothing from outside but fonts. */
 async function open(browser, folder) {
   const site = await serveFolder(folder, { oneApp: true });
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, colorScheme: 'light' });
   await context.addInitScript(steadyPage);
   await context.addInitScript(sameDay, USUAL_TIME.getTime());
-  await context.route('**/*', (route) => (route.request().url().startsWith(site.url) ? route.continue() : isFont(route.request().url()) ? font(route) : route.abort()));
+  await context.route('**/*', (route) => (endless(route.request()) ? route.abort() : route.request().url().startsWith(site.url) ? route.continue() : isFont(route.request().url()) ? font(route) : route.abort()));
   const page = await context.newPage();
   let styled = true;
   page.on('response', (response) => { if (response.request().resourceType() === 'stylesheet' && !response.ok()) styled = false; });
