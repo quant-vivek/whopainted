@@ -140,6 +140,16 @@ checks['it shows itself once, and stops for a person'] = async () => {
   assert.equal(await said(), 'Today');
   await done();
 };
+checks['all of the page is ready while the headline shows itself'] = async () => {
+  const { page, pointAt, done } = await open([1440, 900], { motion: true });
+  const place = () => page.locator('.run h2').evaluate((one) => Math.round(one.getBoundingClientRect().top + scrollY));
+  const before = await place();
+  await page.locator('#copy').evaluate((one) => one.click());
+  await page.waitForFunction(() => document.querySelector('#copy').textContent !== 'Copy', null, { timeout: 500 });
+  await pointAt('.lead'); await page.mouse.wheel(0, 700); await page.waitForTimeout(2000);
+  assert.equal(await place(), before, 'nothing moves down later');
+  await done();
+};
 checks['a hand elsewhere during the show brings today back'] = async () => {
   const { page, said, pointAt, done } = await open([1280, 800], { motion: true });
   const showing = () => page.waitForFunction(() => /^2 Jan/.test(document.querySelector('.time output b').textContent), null, { timeout: 4000 });
