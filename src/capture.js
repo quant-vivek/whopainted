@@ -19,7 +19,7 @@ const [repo, goal] = process.argv.slice(2, 4).map((path) => resolve(path));
 const out = `${goal}.part`; // takes the place of the last capture only when this one is complete
 const few = Number(process.argv[4]); // optional: try it on this many versions first
 const WORKERS = 8;
-export const VIEW = { width: 1280, height: 900 };
+export const VIEW = { width: Number(process.env.WHOPAINTED_WIDTH) || 1280, height: 900 }; // the public page needs other widths too
 const MARGIN = 12;
 
 const USUAL_TIME = new Date('2026-01-15T10:00:00');

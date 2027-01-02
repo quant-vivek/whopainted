@@ -42,8 +42,14 @@ A wrong match or a step that nobody can see is a bug. When you fix one, add the 
 
 ```bash
 node tools/export.js out/shadcn-admin out/public/app https://quant-vivek.github.io/whopainted/app/ https://github.com/satnaing/shadcn-admin
-cp site/index.html out/public/
+node tools/own-past.js          # 15 seconds: pictures of the page's own earlier versions, and site/index.html itself
+node tools/preview.js           # shows it at the address it prints
+node test/page.browser.js       # 20 seconds: wheel, fingers and keys in windows of eight sizes
 ```
+
+The page goes back through its own commits on `main`. To give another part of it a past, put `data-past="name"` on the
+part, and `data-part` with an empty `<div class="time"></div>` around it. Do not give the part an id or a class it did
+not have before, or its older versions are taken for something else.
 
 The video needs ffmpeg and a running `node src/serve.js out/shadcn-admin`:
 
