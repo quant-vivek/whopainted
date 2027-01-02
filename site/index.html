@@ -4,222 +4,356 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>whopainted: scroll any part of a web page back in time</title>
-<meta name="description" content="Point at any part of your web app and scroll. Only that part goes back through its git history. Try it on a real React app.">
+<meta name="description" content="Point at any part of your web app and scroll. Only that part goes back through its git history. This page does it to itself.">
 <meta property="og:title" content="Scroll any part of a web page back in time">
-<meta property="og:description" content="Point at any part of your web app and scroll. Only that part goes back through its git history.">
-<meta property="og:image" content="https://quant-vivek.github.io/whopainted/share.png">
+<meta property="og:description" content="Point at any part of your web app and scroll. Only that part goes back through its git history. This page does it to itself.">
+<meta property="og:image" content="https://quant-vivek.github.io/whopainted/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://quant-vivek.github.io/whopainted/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232438ff'/><path d='M8 9h16M8 16h11M8 23h6' stroke='white' stroke-width='3'/></svg>">
+<meta name="theme-color" content="#ffd21f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd21f' d='M0 0h32v32H0z'/><path fill='%232438ff' d='M5 12h15v15H5z'/><path fill='none' stroke='%23131a24' stroke-width='3' d='M11.500 5.500h15v15h-15z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@400..700&display=swap">
 <style>
-:root { --blue: #2438ff; --ink: #17203d; --soft: #566087; --line: #d5dbf3; --pale: #c9d0ff; }
+/* Blue was the colour of this page before. Today it is only used for what belongs to the past. */
+:root { --paint: #ffd21f; --ink: #131a24; --past: #2438ff; --edge: clamp(16px, 2.6vw, 48px); }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 24px; }
-body { margin: 0; color-scheme: light; background: #fff; color: var(--ink); font: 17px/1.55 "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
-img, video { max-width: 100%; display: block; }
-a { color: inherit; text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible, pre:focus-visible, .strip:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
-h1, h2 { line-height: 1.06; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(34px, 3.1vw, 50px); }
-h2 { font-size: clamp(27px, 3vw, 38px); max-width: 18em; }
-p { margin: 0; max-width: 36em; }
-.in { width: min(1240px, 100% - clamp(32px, 9vw, 150px)); margin-inline: auto; }
-.top { background: var(--blue); color: #fff; padding: 20px 0 clamp(28px, 3.4vw, 48px); }
-.wide { width: calc(100% - clamp(32px, 7vw, 112px)); max-width: 1760px; margin-inline: auto; }
-.hero { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: center; }
-.hero .lead { margin-top: 18px; }
-.hero video { margin-top: 4px; border-radius: 6px; }
-nav { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; margin-bottom: clamp(20px, 2.4vw, 32px); }
-nav b { font-size: 20px; margin-right: auto; }
-.lead { font-size: 18px; }
-.play { margin: 24px 0 26px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 6px; background: #fff; color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
-.play:hover { background: #e6e9ff; } .play:disabled { background: rgb(255 255 255 / .22); color: #fff; cursor: default; }
-.stage { position: relative; background: #fff url(poster.jpg) 0 0 / cover; border-radius: 8px; overflow: hidden; justify-self: center; }
-@media (max-width: 1080px) { .stage { justify-self: start; } }
-.stage.ready { background-image: none; }
-.hand { position: absolute; left: 0; top: 0; width: 30px; height: 30px; pointer-events: none; opacity: 0; transition: opacity .25s; } .hand.on { opacity: 1; }
-.stage iframe { border: 0; display: block; transform-origin: 0 0; }
-.keys { display: grid; gap: 9px; color: var(--pale); font-size: 15px; line-height: 1.4; }
-kbd { font: inherit; font-weight: 700; color: #fff; border: 1.5px solid rgb(255 255 255 / .5); border-radius: 4px; padding: 0 7px; }
-section { padding: clamp(48px, 7vw, 92px) 0 0; }
-section .in > p, h2 + p { margin-top: 14px; }
-.strip { display: flex; gap: 14px; overflow-x: auto; margin-top: 30px; padding: 0 max(16px, (100vw - 1240px) / 2, 4.5vw) 14px; }
-.strip figure, .three figure { margin: 0; }
-.strip figure { flex: 0 0 138px; }
-.strip div { height: 330px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.strip img { width: 138px; max-width: none; }
-figcaption { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--soft); }
-figcaption b { display: block; color: var(--ink); }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 32px); margin-top: 30px; max-width: 860px; }
-.three div { aspect-ratio: 254 / 430; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
-.three img { width: 100%; }
-.two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-pre { margin: 24px 0 18px; padding: 18px 20px; background: var(--ink); color: #fff; border-radius: 6px; overflow-x: auto; font: 15px/1.7 ui-monospace, Menlo, Consolas, monospace; }
-ul { margin: 16px 0 0; padding-left: 1.1em; } li + li { margin-top: 8px; } li::marker { color: var(--blue); }
-h3 { margin: 0; font-size: 21px; }
-footer { margin-top: clamp(56px, 8vw, 104px); padding: 30px 0 38px; background: var(--ink); color: #cdd4ee; font-size: 15px; } footer p { max-width: 62em; } footer p + p { margin-top: 8px; }
+body { margin: 0; padding: 0 var(--edge); color-scheme: light; background: var(--paint); color: var(--ink); font: 400 19px/1.45 "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+h1, h2 { margin: 0; font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; letter-spacing: -.02em; }
+p { margin: 0; max-width: 35em; } .need p + p { margin-top: .8em; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+button { font: inherit; font-weight: 700; color: var(--paint); background: var(--ink); border: 0; padding: 11px 18px; cursor: pointer; }
+button:hover { background: #2c3747; }
+.link, .link:hover { display: inline; padding: 0; background: none; color: inherit; font-weight: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; } .link:hover { text-decoration-thickness: 3px; } .link:disabled { text-decoration: none; cursor: default; }
+
+header { display: flex; justify-content: space-between; padding: 16px 0 clamp(14px, 2.4vw, 30px); font-weight: 700; }
+h1 { font-size: min(11.5vw, 23vh); line-height: .96; }
+.under { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(24px, 6vw, 110px); align-items: start; margin-top: clamp(20px, 2.6vw, 34px); }
+.lead { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.32; max-width: 27em; }
+
+/* A part that can go back: itself, its past on top of it, and a slider for those without a wheel. */
+[data-part] { position: relative; } [data-past] { touch-action: pan-y; }
+.layer { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; z-index: 2; }
+.looks { position: absolute; inset: -12px; overflow: hidden; }
+.layer img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+.layer::after { content: ""; position: absolute; inset: -8px; border: 3px solid var(--past); }
+.layer.unborn::after { border-style: dashed; }
+.pointed .layer { opacity: 1; }
+.time input { appearance: none; display: block; width: 100%; max-width: 460px; height: 30px; margin: 0; cursor: grab; background:
+  repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px calc((100% - 3px) / var(--steps))) 0 50% / 100% 15px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 3px no-repeat; }
+.time input:active { cursor: grabbing; }
+.time input::-webkit-slider-thumb { appearance: none; width: 18px; height: 30px; background: var(--ink); border: 0; border-radius: 0; }
+.time input::-moz-range-thumb { width: 18px; height: 30px; background: var(--ink); border: 0; border-radius: 0; }
+.time.back input::-webkit-slider-thumb { background: var(--past); } .time.back input::-moz-range-thumb { background: var(--past); }
+.time output { display: block; margin-top: 7px; font-size: 17px; line-height: 1.35; max-width: 30em; } .time output b { display: block; }
+
+.app { margin-top: clamp(56px, 7vw, 104px); }
+h2 { font-size: clamp(29px, 4.1vw, 66px); line-height: 1.04; max-width: 18em; text-wrap: balance; }
+.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 14px 40px; margin: 22px 0 26px; }
+.stage { position: relative; overflow: hidden; margin-inline: auto; background: #fff url(poster.jpg) 0 0 / cover; }
+.stage iframe { display: block; border: 0; transform-origin: 0 0; }
+.cover { position: absolute; inset: 0; width: 100%; padding: 0; background: none; display: grid; place-items: end; }
+.cover:hover { background: none; } .cover:focus-visible { outline-offset: -6px; }
+.cover span { padding: 15px 26px; margin: 14px; background: var(--ink); color: var(--paint); font-size: 20px; }
+.cover:hover span { background: var(--past); color: #fff; }
+.stage.live .cover, .stage.playing .cover span { visibility: hidden; }
+.hand { position: absolute; left: 0; top: 0; width: 34px; height: 34px; pointer-events: none; opacity: 0; } .playing .hand { opacity: 1; }
+video { display: none; width: 100%; height: auto; }
+
+.run { margin-top: clamp(84px, 13vw, 210px); }
+.command { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: clamp(18px, 2.4vw, 34px) 0 clamp(26px, 3.4vw, 50px); }
+code { font: inherit; font-weight: 700; white-space: nowrap; }
+#command { font-size: min(3.5vw, 58px); line-height: 1.15; }
+.need { margin-left: calc(5 / 12 * 100%); }
+[data-past="works"] { display: block; font-size: clamp(23px, 2.9vw, 44px); line-height: 1.16; font-weight: 600; letter-spacing: -.012em; max-width: 23em; }
+li .time { margin-top: 20px; }
+ul { margin: clamp(48px, 6vw, 90px) 0 0; padding: 0; list-style: none; }
+li + li { margin: .8em 0 0 calc(5 / 12 * 100%); max-width: 35em; } li:nth-child(2) { margin-top: clamp(24px, 3vw, 44px); }
+footer { margin-top: clamp(70px, 9vw, 130px); padding-bottom: 34px; font-size: 17px; }
+
 .touch { display: none; }
-@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } .keys { display: none; } }
-.code { position: relative; } .copy { position: absolute; right: 8px; top: 8px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 4px; background: #33406b; color: #fff; font: inherit; font-size: 14px; cursor: pointer; } .copy:hover { background: #43528a; }
-@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } pre { padding-bottom: 58px; white-space: pre-wrap; } .copy { top: auto; bottom: 26px; } .code pre { margin-bottom: 18px; } }
-@media (max-width: 820px), (hover: none) { .mouse { display: none !important; } .touch { display: block; } }
+@media (max-width: 820px), (hover: none) { .mouse { display: none !important; } .touch { display: block; } video { display: block; } }
+@media (max-width: 820px) { .under, .about { grid-template-columns: minmax(0, 1fr); } .need, li + li { margin-left: 0; } #command { font-size: 4.6vw; } }
 </style>
 </head>
 <body>
-<div class="top"><div class="wide">
-  <nav><b>whopainted</b><a href="#video" class="mouse">Video</a><a href="#yours">Use it on your project</a><a href="https://github.com/quant-vivek/whopainted">GitHub</a></nav>
-  <div class="hero">
-    <div>
-      <h1>Scroll any part of a web page back in time</h1>
-      <p class="lead mouse">This is a real React app with three years of git history. Point below the last item of its menu and scroll down. Only the menu changes.</p>
-      <p class="lead touch">Only that part goes back through its git history. Trying it needs a mouse or a trackpad, so here is a one-minute video.</p>
-      <button class="play mouse" id="play" type="button" disabled>Loading the app</button>
-      <p class="keys mouse"><span><kbd>+</kbd> take the bigger part around it</span><span><kbd>[</kbd> <kbd>]</kbd> one step back or forward</span><span><kbd>Esc</kbd> stop, so the page scrolls as usual</span></p>
-    </div>
-    <div class="stage mouse" id="stage"></div>
-    <video class="touch" controls playsinline preload="none" poster="poster.jpg" src="video.mp4"></video>
-  </div>
-</div></div>
+<header><span>whopainted</span><a href="https://github.com/quant-vivek/whopainted">GitHub</a></header>
 
-<section>
-  <div class="in"><h2>One sidebar, <span id="count">29</span> looks</h2>
-  <p>Nobody saved these pictures. Each old version was built again from git, and the sidebar was followed through all of them, even when its code was replaced.</p></div>
-  <div class="strip" id="strip" tabindex="0" role="group" aria-label="Every look of the sidebar, oldest first"></div>
+<main>
+<div data-part>
+  <h1 data-past="headline">Scroll this headline back in time</h1>
+  <div class="under">
+    <div class="time"></div>
+    <p class="lead">It goes back through the real git history of this page, and nothing around it moves. whopainted does that to any part of your web app.</p>
+  </div>
+</div>
+
+<section class="app">
+  <h2>This page is new. Here is an app with three years of history</h2>
+  <div class="about">
+    <p><span class="mouse">Click it, point below the last item of its menu and scroll down. The menu goes back through 29 looks, and everything else on the page has a past too. Or <button class="link" id="play" type="button" disabled>let it play by itself</button>.</span><span class="touch">Its menu has had 29 looks. Going through them takes a mouse or a trackpad, so here is one minute of video.</span></p>
+    <p>It is <a href="https://github.com/satnaing/shadcn-admin">shadcn-admin</a> by Sat Naing, a real project with 386 commits. The names and sales in it are its own sample data.</p>
+  </div>
+  <div class="stage mouse" id="stage"></div>
+  <video controls playsinline preload="none" poster="poster.jpg" src="video.mp4"></video>
+  <div class="about">
+    <p>Found a look you liked better? <b>Bring this back</b> copies its commit, pictures of then and now, and the files where that part was written. Paste that into Claude Code, Cursor or any other agent.</p>
+  </div>
 </section>
 
-<section><div class="in">
-  <h2>Found one you liked better? Bring it back</h2>
-  <p>A coding agent can restore an old design, but first you have to know which one and describe it. Here you press a button. It copies the commit, pictures of then and now, and the files where that part was written. Paste that into Claude Code, Cursor or any other agent.</p>
-  <div class="three">
-    <figure><div><img src="restore-today.webp" alt="The light sidebar of today" loading="lazy"></div><figcaption><b>Today</b>The design before the restore</figcaption></figure>
-    <figure><div><img src="restore-then.webp" alt="The dark sidebar of April 2024" loading="lazy"></div><figcaption><b>April 2024</b>The look that was copied</figcaption></figure>
-    <figure><div><img src="restore-after.webp" alt="The dark design with the menu items of today" loading="lazy"></div><figcaption><b>Restored</b>The old look with today’s menu, written by an agent that got only the copied text</figcaption></figure>
+<section class="run">
+  <h2>Run it in your project</h2>
+  <div class="command"><code id="command">npx github:quant-vivek/whopainted --few 8</code><button id="copy" type="button">Copy</button></div>
+  <div class="need">
+    <p>You need git, Node 20 or newer, and Chrome or Edge. Nothing is added to your app, and your code is only read.</p>
+    <p>This opens 8 versions, to see if it works for you. Leave out <code>--few 8</code> for all of them. The first time is slow, because every version is built with the packages it had: about 25 minutes for the 386 commits above.</p>
   </div>
-</div></section>
+  <ul>
+    <li data-part><span data-past="works">It works with Vite and a lockfile of npm, pnpm or yarn, and with plain HTML. Not with bun, Next.js or an app inside a monorepo yet. It tells you so before it starts.</span>
+      <div class="time" data-hint="This sentence has changed with every release. Go back to when yarn was a “not yet”."></div></li>
+    <li>It opens the home page only, and nothing behind a login.</li>
+    <li>It sees commits, not changes you have not committed.</li>
+    <li>It runs the build code of old versions, so use it on projects you trust. On macOS those builds get no network and cannot read your home folder. On other systems there is no such fence.</li>
+    <li>It has been tested on three projects so far. <a href="https://github.com/quant-vivek/whopainted/issues">Tell me what broke</a>.</li>
+  </ul>
+</section>
+</main>
 
-<section class="mouse" id="video"><div class="in">
-  <h2>The same in one minute</h2>
-  <video controls playsinline preload="none" poster="poster.jpg" src="video.mp4" style="margin-top:28px;border-radius:8px;width:100%"></video>
-</div></section>
+<footer>
+  <p>Made by Vivek Joshi. Open source under the MIT licence. The demo app is used under <a href="shadcn-admin-license.txt">its own MIT licence</a>, and its author is not involved in this project.</p>
+</footer>
 
-<section id="yours"><div class="in two">
-  <div>
-    <h2>Use it on your project</h2>
-    <p>Run this in the folder of your project. Nothing is added to your app, and your code is only read. It needs git, Node 20 or newer, and Chrome or Edge.</p>
-<div class="code"><pre tabindex="0"><code id="commands">npx github:quant-vivek/whopainted --few 8</code></pre><button class="copy" id="copy" type="button">Copy</button></div>
-    <p>That opens 8 versions, to see if it works for you. Leave out <code>--few 8</code> for the whole history. The first time takes a while, about 25 minutes for the 386 commits above, because every version is built with the packages it had.</p>
-  </div>
-  <div>
-    <h3>What to know first</h3>
-    <ul>
-      <li>It works with Vite and a lockfile of npm, pnpm or yarn, and with plain HTML. Not with bun, Next.js or an app inside a monorepo yet. It tells you so before it starts.</li>
-      <li>It opens the home page only, and nothing behind a login.</li>
-      <li>It sees commits, not changes you have not committed.</li>
-      <li>It runs the build code of old versions, so use it on projects you trust. On macOS those builds get no network and cannot read your home folder. On other systems there is no such fence.</li>
-      <li>It is new, and tested on three projects so far.</li>
-    </ul>
-  </div>
-</div></section>
+<script type="module">
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse = matchMedia('(min-width: 821px) and (hover: hover)').matches;
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-<footer><div class="in">
-  <p>The app in the demo is <a href="https://github.com/satnaing/shadcn-admin">shadcn-admin</a> by Sat Naing, used under its <a href="shadcn-admin-license.txt">MIT licence</a>. Its author is not involved in this project.</p>
-  <p>whopainted is open source under the MIT licence. <a href="https://github.com/quant-vivek/whopainted/issues">Tell me what broke</a>.</p>
-</div></footer>
+/* ---- This page goes back through its own versions. tools/own-past.js took the pictures. ---- */
+const NOTCH = 50; // wheel distance for one step
+const PACE = 340; // a fast wheel still shows every step for this long
+const REST = 650; // and the last one for this long, before the page scrolls on
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** Where the author was, not where the reader is. */
+const momentOf = ({ date: full }) => `${date.format(new Date(full.slice(0, 10)))}, ${full.slice(11, 16)}`;
+const mix = (a, b, t) => a + (b - a) * t;
 
-<script>{
+function rewindable(now, { versions, parts }) {
+  const part = now.closest('[data-part]');
+  const time = part.querySelector('.time');
+  const hint = time.dataset.hint ?? (mouse ? 'Point at the headline and scroll down, or drag this.' : 'Swipe the headline to the left, or drag this.');
+  const layer = Object.assign(document.createElement('div'), { className: 'layer', ariaHidden: 'true' });
+  const slider = Object.assign(document.createElement('input'), { type: 'range', min: 0, step: 1, ariaLabel: now.dataset.past === 'headline' ? 'Version of the headline' : 'Version of this sentence' });
+  const words = document.createElement('output');
+  time.append(slider, words);
+  const pictures = Object.assign(document.createElement('div'), { className: 'looks' });
+  layer.append(pictures);
+  part.append(layer);
+
+  let looks; let place = 0; let goal = 0; let running = false; let held = false;
+  const last = () => looks.length + 1; // one step past the first look: before it existed
+  const load = () => {
+    const widths = Object.keys(parts[now.dataset.past]).map(Number).sort((a, b) => a - b);
+    const width = widths.filter((one) => one <= innerWidth).at(-1) ?? widths[0];
+    if (looks === parts[now.dataset.past][width]) { measure(); tell(); return; }
+    looks = parts[now.dataset.past][width];
+    goal = Math.min(goal, last()); place = goal;
+    slider.max = last();
+    slider.style.setProperty('--steps', last());
+    pictures.replaceChildren(...looks.map(({ picture, size }) => Object.assign(new Image(size[0], size[1]), { src: `past/${picture}.webp`, alt: '' })));
+    measure();
+    tell();
+  };
+  const about = (at) => {
+    if (at === 0) return ['Today', hint];
+    if (at === last()) return ['Not there yet', `It was first added on ${momentOf(versions[looks.at(-1).version]).split(',')[0]}.`];
+    const version = versions[looks[at - 1].version];
+    return [momentOf(version), version.message];
+  };
+  const write = ([when, what]) => words.replaceChildren(Object.assign(document.createElement('b'), { textContent: when }), what);
+  /** Keeps room for the longest message, so that nothing below ever moves. */
+  const measure = () => {
+    words.style.minHeight = '';
+    const heights = Array.from({ length: last() + 1 }, (_, at) => { write(about(at)); return words.offsetHeight; });
+    words.style.minHeight = `${Math.max(...heights)}px`;
+  };
+  const tell = () => {
+    slider.value = last() - goal;
+    time.classList.toggle('back', goal > 0);
+    slider.ariaValueText = about(goal).join('. ');
+    write(about(goal));
+  };
+  const draw = () => {
+    const home = now.getBoundingClientRect(); const from = part.getBoundingClientRect();
+    const boxOf = (at) => (looks[at - 1] ? looks[at - 1].ink.slice(2) : at === 0 ? [home.width, home.height] : looks.at(-1).ink.slice(2));
+    const at = Math.min(Math.floor(place), last() - 1); const t = place - at;
+    const [one, other] = [boxOf(at), boxOf(at + 1)];
+    const [w, h] = [mix(one[0], other[0], t), mix(one[1], other[1], t)];
+    Object.assign(layer.style, { left: `${home.left - from.left}px`, top: `${home.top - from.top}px`, width: `${w}px`, height: `${h}px`, opacity: place > 0.001 ? 1 : '' });
+    layer.classList.toggle('unborn', goal === last());
+    now.style.opacity = Math.max(0, 1 - place * 1.6);
+    looks.forEach(({ ink }, index) => {
+      const image = pictures.children[index];
+      const step = index + 1;
+      image.style.opacity = step === at ? 1 - t : step === at + 1 ? t : 0;
+      const [sx, sy] = [w / ink[2], h / ink[3]];
+      image.style.transform = `translate(${12 - ink[0] * sx}px, ${12 - ink[1] * sy}px) scale(${sx}, ${sy})`;
+    });
+  };
+  let before = 0;
+  const run = (stamp) => {
+    const gap = goal - place;
+    place = calm || Math.abs(gap) < 0.003 ? goal : place + gap * (1 - Math.exp(-Math.min(50, stamp - before) / 75));
+    before = stamp;
+    draw();
+    running = place !== goal;
+    if (running) requestAnimationFrame(run);
+  };
+  const go = (to) => {
+    const next = Math.max(0, Math.min(last(), to));
+    if (next === goal) return;
+    goal = next;
+    tell();
+    if (!running) { running = true; before = performance.now(); requestAnimationFrame(run); }
+  };
+
+  /* The wheel belongs to the page. This part only borrows it after a real hand has pointed at it, and gives it
+     back at both ends of its history. A part that slides under a resting pointer takes nothing. */
+  let pointed = false; let sum = 0; let stepped = 0; let spot = '';
+  const letGo = () => { pointed = false; part.classList.remove('pointed'); sum = 0; };
+  now.addEventListener('pointermove', (event) => {
+    const here = `${event.screenX},${event.screenY}`;
+    if (event.pointerType !== 'mouse' || here === spot) return;
+    if (spot) { if (!pointed) { draw(); stepped = 0; } pointed = true; part.classList.add('pointed'); }
+    spot = here;
+  });
+  now.addEventListener('pointerleave', ({ pointerType }) => { if (pointerType !== 'mouse') return; letGo(); spot = ''; if (!held) go(0); });
+  addEventListener('scroll', letGo, { passive: true });
+  now.addEventListener('wheel', (event) => {
+    if (!pointed || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const way = Math.sign(event.deltaY);
+    const since = performance.now() - stepped;
+    const atEnd = goal === (way > 0 ? last() : 0);
+    if (atEnd && since > (goal === 0 ? PACE : REST)) return; // the page scrolls on
+    event.preventDefault();
+    if (atEnd || since < PACE) return;
+    sum = Math.sign(sum) === way ? sum : 0;
+    sum += event.deltaY * (event.deltaMode === 1 ? 30 : 1);
+    if (Math.abs(sum) < NOTCH) return;
+    sum = 0; stepped = performance.now(); held = false;
+    go(goal + way);
+  }, { passive: false });
+  // Fingers scroll the page up and down as ever. Sideways belongs to this part.
+  let finger = null;
+  now.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'mouse') finger = { x: event.clientX, from: goal }; });
+  now.addEventListener('pointermove', (event) => { if (finger && event.pointerType !== 'mouse') { held = true; go(finger.from + Math.round((finger.x - event.clientX) / 55)); } });
+  for (const over of ['pointerup', 'pointercancel']) now.addEventListener(over, () => { finger = null; });
+  addEventListener('keydown', ({ key }) => { if (key === 'Escape') { held = false; letGo(); go(0); } });
+  slider.addEventListener('input', () => { held = true; go(last() - slider.value); });
+  // Nobody should come back to a page with an old or missing headline.
+  new IntersectionObserver(([{ isIntersecting }]) => { if (!isIntersecting) { held = false; go(0); } }).observe(part);
+  addEventListener('resize', () => { load(); draw(); });
+  load();
+  return { go, steps: () => looks.length, ready: () => Promise.all([...pictures.children].map((image) => image.decode().catch(() => {}))) };
+}
+
+const past = await fetch('past/history.json').then((answer) => (answer.ok ? answer.json() : null)).catch(() => null);
+if (past) {
+  await document.fonts.ready;
+  const [headline] = [...document.querySelectorAll('[data-past]')].filter(({ dataset }) => Object.values(past.parts[dataset.past] ?? {}).every((looks) => looks.length)).map((now) => rewindable(now, past));
+  // Once, by itself, so that everyone sees what it does. Any sign of a person ends it.
+  if (headline && !calm && scrollY < 40) {
+    let alone = true;
+    const end = () => { alone = false; };
+    for (const sign of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'scroll']) addEventListener(sign, end, { once: true, passive: true });
+    await Promise.all([headline.ready(), wait(1100)]);
+    for (let step = 1; step <= headline.steps() && alone; step += 1) { headline.go(step); await wait(1250); }
+    if (alone) headline.go(0);
+  }
+}
+
+/* ---- The app. It has the real viewer inside, which takes the wheel, so it starts with a click and ends by leaving. ---- */
+if (mouse) {
   const WIDTH = 1280; const HEIGHT = 800;
   const stage = document.getElementById('stage');
   const play = document.getElementById('play');
-  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+  const frame = Object.assign(document.createElement('iframe'), { title: 'shadcn-admin with its history', allow: 'clipboard-write', inert: true });
+  const cover = Object.assign(document.createElement('button'), { className: 'cover', type: 'button', disabled: true, innerHTML: '<span>Loading the app</span>' });
+  const hand = Object.assign(document.createElement('div'), { className: 'hand', innerHTML: '<svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.400.900L16.500 21l-3 1.400-3.800-7.200L5 19.500z" fill="#131a24" stroke="#fff" stroke-width="1.600"/></svg>' });
+  let scale = 1;
+  const fit = () => {
+    scale = Math.min(1.3, stage.parentElement.clientWidth / WIDTH, Math.max(0.55, (innerHeight - 32) / HEIGHT));
+    frame.style.cssText = `width:${WIDTH}px;height:${HEIGHT}px;transform:scale(${scale})`;
+    Object.assign(stage.style, { width: `${WIDTH * scale}px`, height: `${HEIGHT * scale}px` });
+  };
+  stage.append(frame, cover, hand);
+  fit();
+  addEventListener('resize', fit);
 
-  if (matchMedia('(min-width: 821px) and (hover: hover)').matches) {
-    const frame = Object.assign(document.createElement('iframe'), { src: 'app/', title: 'shadcn-admin with its history', allow: 'clipboard-write' });
-    const hand = document.createElement('div');
-    hand.className = 'hand';
-    hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.400.900L16.500 21l-3 1.400-3.800-7.200L5 19.500z" fill="#17203d" stroke="#fff" stroke-width="1.600"/></svg>';
-    let scale = 1;
-    const fit = () => {
-      const room = stage.parentElement.clientWidth - (innerWidth > 1080 ? stage.previousElementSibling.offsetWidth + parseFloat(getComputedStyle(stage.parentElement).columnGap) : 0);
-      // The whole app stays on one screen, so that nobody has to look for the part to point at.
-      scale = Math.min(1.2, room / WIDTH, Math.max(0.55, (innerHeight - (innerWidth > 1080 ? stage.parentElement : stage).getBoundingClientRect().top - scrollY - 28) / HEIGHT));
-      frame.style.cssText = `width:${WIDTH}px;height:${HEIGHT}px;transform:scale(${scale})`;
-      stage.style.width = `${WIDTH * scale}px`;
-      stage.style.height = `${HEIGHT * scale}px`;
-    };
-    stage.append(frame, hand);
-    fit();
-    addEventListener('resize', fit);
-
-    let turn = 0; // each play has its own number, and stops when that is no longer the current one
-    let at = [900, 620];
-    const app = () => frame.contentWindow;
-    const say = (name) => frame.contentDocument.querySelector('whopainted-layer').shadowRoot.querySelector(name)?.textContent;
-    const moveTo = (x, y) => {
-      at = [x, y];
-      hand.style.transform = `translate(${x * scale - 6}px, ${y * scale - 3}px)`;
-      app().dispatchEvent(new (app().PointerEvent)('pointermove', { clientX: x, clientY: y }));
-    };
-    const glide = async (x, y, mine) => {
-      const from = at;
-      for (let step = 1; step <= 45 && mine === turn; step += 1) { const t = step / 45; const ease = t * t * (3 - 2 * t); moveTo(from[0] + (x - from[0]) * ease, from[1] + (y - from[1]) * ease); await wait(16); }
-    };
+  const app = () => frame.contentWindow;
+  const inside = (name) => frame.contentDocument.querySelector('whopainted-layer').shadowRoot.querySelector(name);
+  let turn = 0; // each play has its own number, and stops when that is no longer the current one
+  let at = [900, 620];
+  const moveTo = (x, y) => {
+    at = [x, y];
+    hand.style.transform = `translate(${x * scale - 6}px, ${y * scale - 3}px)`;
+    app().dispatchEvent(new (app().PointerEvent)('pointermove', { clientX: x, clientY: y }));
+  };
+  const stop = () => {
+    turn += 1;
+    stage.classList.remove('live', 'playing');
+    frame.inert = true;
+    if (inside('.switch').classList.contains('off')) inside('.switch').click();
+    moveTo(1000, 8);
+  };
+  const start = () => { stop(); stage.classList.add('live'); frame.inert = false; frame.focus({ preventScroll: true }); };
+  const show = async () => {
+    stop();
+    const mine = turn;
     const scroll = (amount) => app().dispatchEvent(new (app().WheelEvent)('wheel', { deltaY: amount, cancelable: true }));
-    const stop = () => { turn += 1; hand.classList.remove('on'); play.textContent = 'Play it for me'; play.disabled = false; };
-    const show = async () => {
-      const mine = turn += 1;
-      play.disabled = true; play.textContent = 'Playing';
-      at = [900, 620]; hand.classList.add('on');
-      await glide(200, 640, mine); await wait(500);
-      for (let step = 0; step < 29 && mine === turn; step += 1) {
-        scroll(70);
-        await wait(step < 4 ? 420 : 210);
-        if (/April 2024/.test(say('.date'))) await wait(1900);
-      }
-      if (mine !== turn) return;
-      await wait(300); scroll(-70); await wait(2400); // the very first look
-      for (let step = 0; step < 29 && mine === turn; step += 1) { scroll(-70); await wait(28); }
-      await wait(700);
-      if (mine === turn) { moveTo(1000, 8); stop(); play.textContent = 'Play it again'; }
-    };
-    play.addEventListener('click', show);
-
-    frame.addEventListener('load', async () => {
-      while (!frame.contentDocument.querySelector('whopainted-layer[data-ready]')) await wait(120);
-      stage.classList.add('ready');
-      // A real hand takes over at once.
-      app().addEventListener('pointermove', (event) => { if (event.isTrusted && play.disabled) stop(); }, true);
-      stop();
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !stage.matches(':hover') && scrollY < 200) show();
-    });
-  }
-
-  const copy = document.getElementById('copy');
-  copy.addEventListener('click', async () => {
-    const done = await navigator.clipboard.writeText(document.getElementById('commands').textContent).then(() => true, () => false);
-    copy.textContent = done ? 'Copied' : 'Select and copy';
-    setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+    stage.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    stage.classList.add('playing');
+    at = [900, 620];
+    const from = at;
+    for (let step = 1; step <= 45 && mine === turn; step += 1) { const t = step / 45; const ease = t * t * (3 - 2 * t); moveTo(mix(from[0], 200, ease), mix(from[1], 640, ease)); await wait(16); }
+    await wait(500);
+    for (let step = 0; step < 29 && mine === turn; step += 1) {
+      scroll(70);
+      await wait(step < 4 ? 420 : 210);
+      if (/April 2024/.test(inside('.date').textContent)) await wait(1900);
+    }
+    if (mine !== turn) return;
+    await wait(300); scroll(-70); await wait(2400); // the very first look
+    for (let step = 0; step < 29 && mine === turn; step += 1) { scroll(-70); await wait(28); }
+    await wait(700);
+    if (mine === turn) stop();
+  };
+  cover.addEventListener('click', start);
+  play.addEventListener('click', show);
+  stage.addEventListener('pointerleave', () => { if (stage.classList.contains('live')) stop(); });
+  frame.addEventListener('load', async () => {
+    while (!frame.contentDocument?.querySelector('whopainted-layer[data-ready]')) await wait(120);
+    app().addEventListener('keydown', ({ key }) => { if (key === 'Escape') setTimeout(() => { stop(); cover.focus({ preventScroll: true }); }); });
+    cover.disabled = false; play.disabled = false;
+    cover.firstChild.textContent = 'Click to rewind this app';
   });
+  // It weighs more than the rest of the page together, so it comes when someone gets near.
+  const near = new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) { near.disconnect(); frame.src = 'app/'; } }, { rootMargin: '600px' });
+  near.observe(stage);
+}
 
-  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  fetch('app/__wp/history.json').then((answer) => answer.json()).then(({ elements, versions, pictures }) => {
-    const { looks } = elements.reduce((most, one) => (one.looks.length > most.looks.length ? one : most));
-    document.getElementById('count').textContent = looks.length;
-    document.getElementById('strip').append(...looks.map(({ picture, step }) => {
-      const { date, message } = versions[step];
-      const figure = document.createElement('figure');
-      const window = document.createElement('div');
-      window.append(Object.assign(new Image(), { loading: 'lazy', alt: '', src: `app/__wp/looks/${picture}.${pictures}` }));
-      const caption = document.createElement('figcaption');
-      caption.append(Object.assign(document.createElement('b'), { textContent: day.format(new Date(date.slice(0, 10))) }), message.length > 60 ? `${message.slice(0, 58)}…` : message);
-      figure.append(window, caption);
-      return figure;
-    }));
-  }).catch(() => { document.getElementById('strip').hidden = true; });
-}</script>
+const copy = document.getElementById('copy');
+copy.addEventListener('click', async () => {
+  const command = document.getElementById('command');
+  const done = await navigator.clipboard.writeText(command.textContent).then(() => true, () => false);
+  if (!done) getSelection().selectAllChildren(command);
+  copy.textContent = done ? 'Copied' : 'Selected, now copy it';
+  setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+});
+</script>
 </body>
 </html>
