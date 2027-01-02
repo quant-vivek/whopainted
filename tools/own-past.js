@@ -49,8 +49,9 @@ await pool(WIDTHS, 3, async (width) => {
   const history = JSON.parse(await readFile(join(out, 'history.json'), 'utf8'));
   const at = (step) => shas.indexOf(history.versions[step].sha);
   for (const { name, text } of wanted) {
+    // The last look is today's, also when the newest commits changed something else.
     const { looks } = history.elements.filter((one) => one.today.text === text).reduce((most, one) => (one.looks.length > most.looks.length ? one : most));
-    parts[name][width] = looks.filter(({ step }) => at(step) < shas.length - 1).map(({ picture, offset, size, ink, step }) => {
+    parts[name][width] = looks.slice(0, -1).map(({ picture, offset, size, ink, step }) => {
       files.set(picture, { from: join(out, 'looks', `${picture}.png`), to: join(goal, 'past', `${picture}.webp`) });
       return { picture, offset, size, ink, version: at(step) };
     }).reverse();
