@@ -140,6 +140,16 @@ checks['it shows itself once, and stops for a person'] = async () => {
   assert.equal(await said(), 'Today');
   await done();
 };
+checks['a hand elsewhere during the show brings today back'] = async () => {
+  const { page, said, pointAt, done } = await open([1280, 800], { motion: true });
+  const showing = () => page.waitForFunction(() => /^2 Jan/.test(document.querySelector('.time output b').textContent), null, { timeout: 4000 });
+  await showing(); await pointAt('.lead'); await page.waitForTimeout(1600);
+  assert.equal(await said(), 'Today');
+  // On the headline itself it stays where it is, as that person is about to scroll it.
+  await page.reload(); await showing(); await pointAt('h1'); await page.waitForTimeout(300);
+  assert.match(await said(), /^2 Jan/);
+  await done();
+};
 checks['no motion when nobody wants it'] = async () => {
   const { page, said, done } = await open([1280, 800]);
   await page.waitForTimeout(2600); assert.equal(await said(), 'Today');

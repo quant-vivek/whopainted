@@ -265,14 +265,20 @@ const past = await fetch('past/history.json').then((answer) => (answer.ok ? answ
 if (past) {
   await document.fonts.ready;
   const [headline] = [...document.querySelectorAll('[data-past]')].filter(({ dataset }) => Object.values(past.parts[dataset.past] ?? {}).every((looks) => looks.length)).map((now) => rewindable(now, past));
-  // Once, by itself, so that everyone sees what it does. Any sign of a person ends it.
+  // Once, by itself, so that everyone sees what it does. Any sign of a person ends it, and brings today back
+  // unless that person is at the headline or its slider, and so about to go on from there.
   if (headline && !calm && scrollY < 40) {
     let alone = true;
-    const end = () => { alone = false; };
+    const end = ({ type, target }) => {
+      if (!alone) return;
+      alone = false;
+      if (type === 'wheel' || type === 'scroll' || !target.closest?.('[data-past], input')) headline.go(0);
+    };
     for (const sign of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'scroll']) addEventListener(sign, end, { once: true, passive: true });
     await Promise.all([headline.ready(), wait(1100)]);
     for (let step = 1; step <= headline.steps() && alone; step += 1) { headline.go(step); await wait(1250); }
     if (alone) headline.go(0);
+    alone = false;
   }
 }
 
